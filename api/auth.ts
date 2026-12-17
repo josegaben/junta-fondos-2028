@@ -10,9 +10,9 @@ import {
   setSessionCookie,
   verifyPassword,
   writeAdminStore,
-} from './_lib/auth';
-import { readRequestBody, sendJson } from './_lib/http';
-import type { AdminUserPublic } from '../src/types/schema';
+} from './_lib/auth.js';
+import { readRequestBody, sendJson } from './_lib/http.js';
+import type { AdminUserPublic } from '../src/types/schema.js';
 
 function sanitizeAdmins(admins: Awaited<ReturnType<typeof readAdminStore>>['admins']): AdminUserPublic[] {
   return admins.map((a) => ({

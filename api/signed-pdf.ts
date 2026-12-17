@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getAdminSession } from './_lib/auth';
-import { getQueryParams, readRequestBody, sendJson } from './_lib/http';
-import { listPrefix, readBinary, readJson, writeBinary, writeJson } from './_lib/storage';
-import type { ConsultationResponse, FormConfig } from '../src/types/schema';
+import { getAdminSession } from './_lib/auth.js';
+import { getQueryParams, readRequestBody, sendJson } from './_lib/http.js';
+import { listPrefix, readBinary, readJson, writeBinary, writeJson } from './_lib/storage.js';
+import type { ConsultationResponse, FormConfig } from '../src/types/schema.js';
 
 const MAX_PDF_BYTES = 4 * 1024 * 1024; // 4 MB
 

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getAdminSession } from './_lib/auth';
-import { getQueryParams, readRequestBody, sendJson } from './_lib/http';
-import { deleteBlob, listPrefix, readJson, writeJson } from './_lib/storage';
-import type { ConfigHistorySummary, FormConfig } from '../src/types/schema';
+import { getAdminSession } from './_lib/auth.js';
+import { getQueryParams, readRequestBody, sendJson } from './_lib/http.js';
+import { deleteBlob, listPrefix, readJson, writeJson } from './_lib/storage.js';
+import type { ConfigHistorySummary, FormConfig } from '../src/types/schema.js';
 
 const ACTIVE_CONFIG_PATH = 'config/active-config.json';
 const HISTORY_PREFIX = 'config/history/';
