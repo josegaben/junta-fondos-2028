@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./vitelocalapi.ts","./api/auth.ts","./api/config.ts","./api/responses.ts","./api/signed-pdf.ts","./api/_lib/auth.ts","./api/_lib/http.ts","./api/_lib/storage.ts"],"version":"5.7.3"}
