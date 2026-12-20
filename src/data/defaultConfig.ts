@@ -8,6 +8,13 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
   updatedBy: 'DGFE · Configuración inicial',
   changeNote: 'Versión inicial alineada con el Documento descriptivo inicial (Diciembre 2026)',
   status: 'piloto',
+  presentationMode: 'steps',
+  stepLabels: {
+    block1: 'Identificación y contexto',
+    block2: 'Alineación estratégica',
+    block3: 'Revisión y propuestas',
+    block4: 'Resumen y firma',
+  },
   title: 'Consulta de Programación Fondos Europeos 2028-2034',
   subtitle:
     'Recopilación de necesidades de inversión, prioridades estratégicas y propuestas de actuación de las Consejerías gestoras FEDER y FSE+',

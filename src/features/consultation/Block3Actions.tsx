@@ -18,8 +18,8 @@ import type {
   FundType,
 } from '../../types/schema';
 import {
-  DECISION_LABELS,
   formatAnswerValue,
+  getDecisionLabel,
   getVisibleActionFields,
   isFieldMissing,
 } from '../../utils/helpers';
@@ -378,7 +378,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               C. Complete el detalle de su propuesta
             </h2>
             <p className="text-[13px] text-[var(--ja-muted)] mt-0.5">
-              Los campos mostrados se adaptan automáticamente a la opción seleccionada ({DECISION_LABELS[decision]}).
+              Los campos mostrados se adaptan automáticamente a la opción seleccionada ({getDecisionLabel(config, decision)}).
             </p>
           </div>
 
@@ -443,7 +443,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               <option value="ALL">Todas las opciones</option>
               {DECISION_ORDER.map((d) => (
                 <option key={d} value={d}>
-                  {DECISION_LABELS[d]}
+                  {getDecisionLabel(config, d)}
                 </option>
               ))}
             </select>
@@ -472,7 +472,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                         <span
                           className={`text-xs font-semibold px-2 py-0.5 rounded-[4px] ${DECISION_BADGES[act.decision]}`}
                         >
-                          {DECISION_LABELS[act.decision]}
+                          {getDecisionLabel(config, act.decision)}
                         </span>
                         <span className="text-xs text-[var(--ja-muted)]">
                           {act.parentLabel} · {act.oeLabel}

@@ -1,10 +1,10 @@
 import * as XLSX from 'xlsx';
 import type { ConsultationResponse, FormConfig } from '../types/schema';
 import {
-  DECISION_LABELS,
   formatAnswerValue,
   formatDateEs,
   getActiveFieldsForBlock,
+  getDecisionLabel,
 } from './helpers';
 
 function buildConsolidatedSheets(responses: ConsultationResponse[], config: FormConfig): XLSX.WorkBook {
@@ -92,7 +92,7 @@ function buildConsolidatedSheets(responses: ConsultationResponse[], config: Form
           [fund === 'FEDER' ? 'Objetivo_Politico' : 'Prioridad']: act.parentLabel,
           Objetivo_Especifico: act.oeLabel,
           Tipo_Actuacion: act.taLabel || 'Nueva actuación propuesta',
-          Decision_2028_2034: DECISION_LABELS[act.decision],
+          Decision_2028_2034: getDecisionLabel(config, act.decision),
         };
         for (const f of block3Fields) {
           row[f.label] = formatAnswerValue(act.fieldValues[f.id]);

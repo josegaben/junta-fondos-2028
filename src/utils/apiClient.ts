@@ -25,10 +25,14 @@ export async function fetchActiveConfig(): Promise<{ config: FormConfig | null; 
   return requestJson('/api/config');
 }
 
-export async function publishConfig(config: FormConfig, changeNote?: string): Promise<FormConfig> {
+export async function publishConfig(
+  config: FormConfig,
+  changeNote?: string,
+  baselineConfig?: FormConfig,
+): Promise<FormConfig> {
   const res = await requestJson<{ config: FormConfig }>('/api/config', {
     method: 'PUT',
-    body: JSON.stringify({ config, changeNote }),
+    body: JSON.stringify({ config, changeNote, baselineConfig }),
   });
   return res.config;
 }

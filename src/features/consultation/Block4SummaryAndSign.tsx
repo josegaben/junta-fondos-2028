@@ -18,10 +18,10 @@ import type {
 import { exportSingleResponseExcel } from '../../utils/exportExcel';
 import { exportResponseToPdf } from '../../utils/exportPdf';
 import {
-  DECISION_LABELS,
   formatAnswerValue,
   formatDateEs,
   getActiveFieldsForBlock,
+  getDecisionLabel,
   getVisibleActionFields,
   isFieldMissing,
 } from '../../utils/helpers';
@@ -259,7 +259,7 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
                         {act.fund}
                       </span>
                       <span className="text-xs font-semibold px-2 py-0.5 rounded ja-badge-green">
-                        {DECISION_LABELS[act.decision]}
+                        {getDecisionLabel(config, act.decision)}
                       </span>
                       <span className="text-xs text-[var(--ja-muted)]">{act.oeLabel}</span>
                     </div>

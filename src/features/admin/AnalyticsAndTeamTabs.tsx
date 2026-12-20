@@ -14,13 +14,14 @@ import type {
   FormConfig,
 } from '../../types/schema';
 import { addAdminUser, removeAdminUser } from '../../utils/apiClient';
-import { DECISION_LABELS } from '../../utils/helpers';
+import { getDecisionLabel } from '../../utils/helpers';
 
 interface AnalyticsTabProps {
+  config: FormConfig;
   responses: ConsultationResponse[];
 }
 
-export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ responses }) => {
+export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ config, responses }) => {
   const stats = useMemo(() => {
     const allActions = responses.flatMap((r) => r.actions);
     const byDecision: Record<ActionDecision, number> = {
@@ -77,7 +78,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ responses }) => {
               return (
                 <div key={dec} className="space-y-1">
                   <div className="flex justify-between text-xs font-semibold">
-                    <span>{DECISION_LABELS[dec]}</span>
+                    <span>{getDecisionLabel(config, dec)}</span>
                     <span className="font-mono-code tabular-nums">
                       {count} ({pct}%)
                     </span>

@@ -103,6 +103,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
       const saved = await publishConfig(
         draftConfig,
         changeNote.trim() || `Edición publicada por ${user.name}`,
+        activeConfig.version === 1 ? activeConfig : undefined,
       );
       onConfigPublished(saved);
       setDraftConfig(saved);
@@ -257,7 +258,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
             loading={loadingResponses}
           />
         )}
-        {tab === 'analytics' && <AnalyticsTab responses={responses} />}
+        {tab === 'analytics' && <AnalyticsTab config={activeConfig} responses={responses} />}
         {tab === 'team' && (
           <TeamAndLinksTab
             admins={admins}

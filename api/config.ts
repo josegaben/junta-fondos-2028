@@ -59,7 +59,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         return;
       }
 
-      const body = await readRequestBody<{ config?: FormConfig; changeNote?: string }>(req);
+      const body = await readRequestBody<{
+        config?: FormConfig;
+        changeNote?: string;
+        baselineConfig?: FormConfig;
+      }>(req);
       if (!body.config || typeof body.config !== 'object') {
         sendJson(res, 400, { error: 'Falta el objeto config en la petición.' });
         return;
@@ -77,9 +81,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         changeNote: body.changeNote || body.config.changeNote || `Actualización v${nextVersion}`,
       };
 
-      if (previous) {
-        const snapName = `${HISTORY_PREFIX}v${String(previous.version).padStart(4, '0')}-${Date.now()}.json`;
-        await writeJson(snapName, previous);
+      const snapshotToArchive = previous ?? body.baselineConfig;
+      if (snapshotToArchive) {
+        const snapName = `${HISTORY_PREFIX}v${String(snapshotToArchive.version).padStart(4, '0')}-${Date.now()}.json`;
+        await writeJson(snapName, snapshotToArchive);
       }
 
       await writeJson(ACTIVE_CONFIG_PATH, updated);

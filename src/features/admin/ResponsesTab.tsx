@@ -15,7 +15,7 @@ import type { ConsultationResponse, FormConfig, ResponseStatus } from '../../typ
 import { deleteConsultationResponse, seedDemoResponsesApi } from '../../utils/apiClient';
 import { exportConsolidatedDatasetExcel, exportSingleResponseExcel } from '../../utils/exportExcel';
 import { exportResponseToPdf } from '../../utils/exportPdf';
-import { DECISION_LABELS, formatAnswerValue, formatDateEs } from '../../utils/helpers';
+import { formatAnswerValue, formatDateEs, getDecisionLabel } from '../../utils/helpers';
 
 interface ResponsesTabProps {
   config: FormConfig;
@@ -372,7 +372,7 @@ export const ResponsesTab: React.FC<ResponsesTabProps> = ({
                 {selected.actions.map((act) => (
                   <div key={act.id} className="rounded-[6px] border border-[var(--ja-border)] p-3 text-xs space-y-1">
                     <div className="font-semibold text-[var(--ja-ink)]">
-                      [{act.fund}] {DECISION_LABELS[act.decision]} · {act.taLabel || 'Nueva actuación'}
+                      [{act.fund}] {getDecisionLabel(config, act.decision)} · {act.taLabel || 'Nueva actuación'}
                     </div>
                     {Object.entries(act.fieldValues).map(([k, v]) => {
                       const fLabel = config.fields.find((f) => f.id === k)?.label || k;

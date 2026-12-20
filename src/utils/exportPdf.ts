@@ -2,10 +2,10 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { ConsultationResponse, FormConfig } from '../types/schema';
 import {
-  DECISION_LABELS,
   formatAnswerValue,
   formatDateEs,
   getActiveFieldsForBlock,
+  getDecisionLabel,
   getVisibleActionFields,
 } from './helpers';
 
@@ -214,7 +214,7 @@ export function exportResponseToPdf(response: ConsultationResponse, config: Form
         String(idx + 1),
         sanitizePdfText(`${act.parentLabel}\n${act.oeLabel}`),
         sanitizePdfText(act.taLabel || 'Nueva actuación propuesta en el OE'),
-        sanitizePdfText(DECISION_LABELS[act.decision]),
+        sanitizePdfText(getDecisionLabel(config, act.decision)),
         sanitizePdfText(details || 'Sin observaciones adicionales'),
       ];
     });

@@ -4,6 +4,7 @@ import type {
   CustomField,
   FieldAnswerValue,
   FormConfig,
+  PresentationMode,
 } from '../types/schema';
 
 export const DECISION_LABELS: Record<ActionDecision, string> = {
@@ -12,6 +13,26 @@ export const DECISION_LABELS: Record<ActionDecision, string> = {
   modificar: '3. Mantener con modificaciones',
   nueva: '4. Proponer nueva actuación',
 };
+
+export const DEFAULT_STEP_LABELS = {
+  block1: 'Identificación y contexto',
+  block2: 'Alineación estratégica',
+  block3: 'Revisión y propuestas',
+  block4: 'Resumen y firma',
+};
+
+export function getDecisionLabel(config: FormConfig, decision: ActionDecision): string {
+  return config.block3?.decisionDescriptions?.[decision]?.label?.trim() || DECISION_LABELS[decision];
+}
+
+export function getPresentationMode(config: FormConfig): PresentationMode {
+  return config.presentationMode === 'typeform' ? 'typeform' : 'steps';
+}
+
+export function getStepLabel(config: FormConfig, step: 1 | 2 | 3 | 4): string {
+  const key = `block${step}` as const;
+  return config.stepLabels?.[key]?.trim() || DEFAULT_STEP_LABELS[key];
+}
 
 export function formatAnswerValue(val: FieldAnswerValue | undefined): string {
   if (val === undefined || val === null || val === '') return '—';

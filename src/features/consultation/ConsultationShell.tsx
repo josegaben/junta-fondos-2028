@@ -22,11 +22,18 @@ import {
   saveConsultationResponse,
   uploadSignedPdf,
 } from '../../utils/apiClient';
-import { createEmptyResponse, getActiveFieldsForBlock, isFieldMissing } from '../../utils/helpers';
+import {
+  createEmptyResponse,
+  getActiveFieldsForBlock,
+  getPresentationMode,
+  getStepLabel,
+  isFieldMissing,
+} from '../../utils/helpers';
 import { Block1IntroAndId } from './Block1IntroAndId';
 import { Block2Alignment } from './Block2Alignment';
 import { Block3Actions } from './Block3Actions';
 import { Block4SummaryAndSign } from './Block4SummaryAndSign';
+import { TypeformWizard } from './TypeformWizard';
 
 interface ConsultationShellProps {
   config: FormConfig;
@@ -36,12 +43,7 @@ interface ConsultationShellProps {
 
 const LOCAL_DRAFT_KEY = 'ja_dgfe_2028_active_draft_v1';
 
-const STEPS: Array<{ id: 1 | 2 | 3 | 4; label: string; short: string }> = [
-  { id: 1, label: 'Identificación y contexto', short: 'Identificación' },
-  { id: 2, label: 'Alineación estratégica', short: 'Estrategias' },
-  { id: 3, label: 'Revisión y propuestas', short: 'Actuaciones' },
-  { id: 4, label: 'Resumen y firma', short: 'Resumen y firma' },
-];
+const STEP_IDS: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
 
 export const ConsultationShell: React.FC<ConsultationShellProps> = ({
   config,
@@ -409,14 +411,15 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
           <div className="border-t border-[var(--ja-border)] bg-[#fcfdfc]">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
               <nav aria-label="Pasos de la consulta" className="grid grid-cols-4">
-                {STEPS.map((step) => {
-                  const isActive = activeBlock === step.id;
-                  const isDone = activeBlock > step.id;
+                {STEP_IDS.map((stepId) => {
+                  const fullLabel = getStepLabel(config, stepId);
+                  const isActive = activeBlock === stepId;
+                  const isDone = activeBlock > stepId;
                   return (
                     <button
-                      key={step.id}
+                      key={stepId}
                       type="button"
-                      onClick={() => goToBlock(step.id)}
+                      onClick={() => goToBlock(stepId)}
                       className={`group flex items-center gap-2.5 py-3 px-2 sm:px-3 border-b-2 text-left transition ${
                         isActive
                           ? 'border-[var(--ja-green-700)] text-[var(--ja-green-900)]'
@@ -434,11 +437,10 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
                               : 'bg-[#eaeeeb] text-[var(--ja-secondary)]'
                         }`}
                       >
-                        {isDone ? <Check size={13} weight="bold" /> : step.id}
+                        {isDone ? <Check size={13} weight="bold" /> : stepId}
                       </span>
-                      <span className="min-w-0 truncate">
-                        <span className="hidden md:inline text-[13.5px] font-semibold">{step.label}</span>
-                        <span className="md:hidden text-xs font-semibold">{step.short}</span>
+                      <span className="min-w-0 truncate text-[12px] sm:text-[13.5px] font-semibold">
+                        {fullLabel}
                       </span>
                     </button>
                   );
@@ -460,6 +462,24 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
 
       {/* Contenido principal — directo al grano */}
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+        {getPresentationMode(config) === 'typeform' ? (
+          <TypeformWizard
+            config={config}
+            response={response}
+            statusMeta={statusMeta}
+            onUpdateRespondent={handleUpdateRespondent}
+            onUpdateBlock1Answer={handleUpdateBlock1Answer}
+            onUpdateAlignments={handleUpdateAlignments}
+            onUpdateBlock2Answer={handleUpdateBlock2Answer}
+            onUpdateActions={handleUpdateActions}
+            onUpdateBlock4Answer={handleUpdateBlock4Answer}
+            onConfirmSubmission={handleConfirmSubmission}
+            onUploadSignedPdf={handleUploadSignedPdf}
+            isSaving={saveState === 'saving'}
+            activeBlock={activeBlock}
+            onSyncBlock={setActiveBlock}
+          />
+        ) : (
         <AnimatePresence mode="wait">
           <motion.div
             key={activeBlock}
@@ -514,6 +534,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
             )}
           </motion.div>
         </AnimatePresence>
+        )}
       </main>
 
       {/* Pie institucional sobrio */}

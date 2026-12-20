@@ -113,12 +113,23 @@ export interface MilestoneItem {
 
 export type ConsultationStatus = 'piloto' | 'abierta' | 'cerrada';
 
+export type PresentationMode = 'steps' | 'typeform';
+
+export interface StepLabelsConfig {
+  block1: string;
+  block2: string;
+  block3: string;
+  block4: string;
+}
+
 export interface FormConfig {
   version: number;
   updatedAt: string;
   updatedBy: string;
   changeNote?: string;
   status: ConsultationStatus;
+  presentationMode?: PresentationMode;
+  stepLabels?: StepLabelsConfig;
   title: string;
   subtitle: string;
   organismo: string;

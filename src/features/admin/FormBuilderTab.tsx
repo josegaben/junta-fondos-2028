@@ -11,7 +11,9 @@ import {
   ListBullets,
   Plus,
   RadioButton,
+  Rows,
   Sliders,
+  Stack,
   TextAlignLeft,
   TextT,
   ToggleLeft,
@@ -24,9 +26,10 @@ import type {
   CustomField,
   FieldAnswerValue,
   FormConfig,
+  PresentationMode,
   QuestionType,
 } from '../../types/schema';
-import { DECISION_LABELS } from '../../utils/helpers';
+import { getDecisionLabel, getPresentationMode, getStepLabel } from '../../utils/helpers';
 
 interface FormBuilderTabProps {
   draftConfig: FormConfig;
@@ -152,9 +155,137 @@ export const FormBuilderTab: React.FC<FormBuilderTabProps> = ({
   };
 
   const hasOptions = (t: QuestionType) => t === 'single_select' || t === 'multi_select' || t === 'dropdown';
+  const currentMode = getPresentationMode(draftConfig);
+
+  const setPresentationMode = (mode: PresentationMode) => {
+    onChangeConfig({ ...draftConfig, presentationMode: mode });
+  };
+
+  const updateStepLabel = (key: 'block1' | 'block2' | 'block3' | 'block4', value: string) => {
+    onChangeConfig({
+      ...draftConfig,
+      stepLabels: {
+        block1: getStepLabel(draftConfig, 1),
+        block2: getStepLabel(draftConfig, 2),
+        block3: getStepLabel(draftConfig, 3),
+        block4: getStepLabel(draftConfig, 4),
+        [key]: value,
+      },
+    });
+  };
+
+  const updateDecisionMeta = (dec: ActionDecision, patch: { label?: string; description?: string }) => {
+    onChangeConfig({
+      ...draftConfig,
+      block3: {
+        ...draftConfig.block3,
+        decisionDescriptions: {
+          ...draftConfig.block3.decisionDescriptions,
+          [dec]: {
+            ...draftConfig.block3.decisionDescriptions[dec],
+            ...patch,
+          },
+        },
+      },
+    });
+  };
 
   return (
     <div className="space-y-5">
+      {/* Selector de estilo de presentación y nombres de los 4 pasos */}
+      <div className="ja-panel p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ja-border)] pb-3">
+          <div>
+            <h2 className="font-display font-bold text-[15px] text-[var(--ja-ink)]">
+              Modo de presentación de las preguntas
+            </h2>
+            <p className="text-xs text-[var(--ja-muted)]">
+              Elija cómo verán la consulta las Consejerías y personalice el título de cada uno de los 4 pasos.
+            </p>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[4px] ja-badge-green">
+            {currentMode === 'typeform' ? 'Activo: Pregunta a pregunta' : 'Activo: Ficha por pasos'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setPresentationMode('steps')}
+            className={`rounded-[8px] border p-4 text-left transition flex items-start gap-3 ${
+              currentMode === 'steps'
+                ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)]'
+                : 'border-[var(--ja-border)] bg-white hover:border-[var(--ja-border-strong)]'
+            }`}
+          >
+            <div
+              className={`h-9 w-9 rounded-[6px] flex items-center justify-center shrink-0 ${
+                currentMode === 'steps'
+                  ? 'bg-[var(--ja-green-700)] text-white'
+                  : 'bg-[#edf1ee] text-[var(--ja-secondary)]'
+              }`}
+            >
+              <Rows size={18} />
+            </div>
+            <div>
+              <div className="text-[14px] font-bold text-[var(--ja-ink)]">
+                Ficha por pasos (formato Junta)
+              </div>
+              <p className="text-xs text-[var(--ja-muted)] mt-0.5 leading-snug">
+                Muestra todos los campos de cada paso juntos, con el panel lateral de contexto en el paso 1.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPresentationMode('typeform')}
+            className={`rounded-[8px] border p-4 text-left transition flex items-start gap-3 ${
+              currentMode === 'typeform'
+                ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)]'
+                : 'border-[var(--ja-border)] bg-white hover:border-[var(--ja-border-strong)]'
+            }`}
+          >
+            <div
+              className={`h-9 w-9 rounded-[6px] flex items-center justify-center shrink-0 ${
+                currentMode === 'typeform'
+                  ? 'bg-[var(--ja-green-700)] text-white'
+                  : 'bg-[#edf1ee] text-[var(--ja-secondary)]'
+              }`}
+            >
+              <Stack size={18} />
+            </div>
+            <div>
+              <div className="text-[14px] font-bold text-[var(--ja-ink)]">
+                Pregunta a pregunta (estilo Typeform)
+              </div>
+              <p className="text-xs text-[var(--ja-muted)] mt-0.5 leading-snug">
+                Guía a la Consejería tarjeta a tarjeta con barra de progreso y botones Anterior / Siguiente.
+              </p>
+            </div>
+          </button>
+        </div>
+
+        <div className="pt-2 border-t border-[var(--ja-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {([1, 2, 3, 4] as const).map((n) => {
+            const k = `block${n}` as const;
+            return (
+              <div key={k} className="space-y-1">
+                <label className="block text-[11.5px] font-semibold text-[var(--ja-muted)]">
+                  Nombre del paso {n}
+                </label>
+                <input
+                  type="text"
+                  className="ja-input py-1.5 text-xs font-semibold"
+                  value={getStepLabel(draftConfig, n)}
+                  onChange={(e) => updateStepLabel(k, e.target.value)}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {BLOCK_OPTIONS.map((b) => {
           const count = draftConfig.fields.filter((f) => f.block === b.key && f.active).length;
@@ -188,6 +319,68 @@ export const FormBuilderTab: React.FC<FormBuilderTabProps> = ({
           );
         })}
       </div>
+
+      {/* Editor de textos de las 4 opciones de decisión en Paso 3 */}
+      {selectedBlock === 'block3_action' && (
+        <div className="ja-panel p-5 space-y-4">
+          <div className="space-y-1">
+            <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
+              Textos de las 4 opciones de decisión (Paso 3)
+            </h3>
+            <p className="text-xs text-[var(--ja-muted)]">
+              Estos títulos y descripciones se muestran en el formulario (en ambos modos), en el PDF oficial y en el Excel consolidado.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {DECISIONS.map((dec) => {
+              const meta = draftConfig.block3.decisionDescriptions[dec];
+              return (
+                <div
+                  key={dec}
+                  className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-3.5 space-y-2"
+                >
+                  <div className="text-[11px] font-mono-code font-semibold text-[var(--ja-muted)] uppercase">
+                    Clave interna: {dec}
+                  </div>
+                  <input
+                    type="text"
+                    className="ja-input py-1.5 text-sm font-semibold"
+                    value={meta.label}
+                    onChange={(e) => updateDecisionMeta(dec, { label: e.target.value })}
+                    placeholder="Etiqueta de la opción"
+                  />
+                  <input
+                    type="text"
+                    className="ja-input py-1.5 text-xs"
+                    value={meta.description}
+                    onChange={(e) => updateDecisionMeta(dec, { description: e.target.value })}
+                    placeholder="Descripción breve para la Consejería"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {selectedBlock === 'block2' && (
+        <div className="ja-panel p-5 space-y-2">
+          <label className="block text-sm font-bold text-[var(--ja-ink)]">
+            Texto introductorio del Paso 2
+          </label>
+          <textarea
+            rows={2}
+            className="ja-input text-sm"
+            value={draftConfig.block2.introText}
+            onChange={(e) =>
+              onChangeConfig({
+                ...draftConfig,
+                block2: { ...draftConfig.block2, introText: e.target.value },
+              })
+            }
+          />
+        </div>
+      )}
 
       <div className="ja-panel p-4 sm:p-5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -512,7 +705,7 @@ export const FormBuilderTab: React.FC<FormBuilderTabProps> = ({
                               onChange={() => toggleDecisionVisibility(selectedField, d)}
                               className="h-4 w-4 accent-[#006837]"
                             />
-                            {DECISION_LABELS[d]}
+                            {getDecisionLabel(draftConfig, d)}
                           </label>
                         );
                       })}
