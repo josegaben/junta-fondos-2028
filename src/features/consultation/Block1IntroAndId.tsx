@@ -89,7 +89,7 @@ export const Block1IntroAndId: React.FC<Block1IntroAndIdProps> = ({
     <div className="space-y-6">
       {/* Encabezado directo y claro — sin hero inflado */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--ja-border)]">
-        <div className="space-y-1.5 max-w-3xl">
+        <div className="space-y-1.5 max-w-4xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`text-xs font-semibold px-2 py-0.5 rounded-[4px] ${statusMeta.cls}`}>
               {statusMeta.label}
@@ -99,7 +99,7 @@ export const Block1IntroAndId: React.FC<Block1IntroAndIdProps> = ({
             </span>
           </div>
           <h1 className="font-display font-bold text-2xl sm:text-[28px] leading-tight text-[var(--ja-ink)]">
-            {config.title}
+            {config.title.replace('2028-2034', '2028\u20112034')}
           </h1>
           <p className="text-[15px] text-[var(--ja-secondary)] leading-relaxed">
             Identifique su órgano gestor y la persona responsable. En los siguientes pasos indicará los planes
