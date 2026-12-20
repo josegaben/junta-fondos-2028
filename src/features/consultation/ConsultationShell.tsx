@@ -5,12 +5,13 @@ import {
   CloudCheck,
   Copy,
   FolderOpen,
-  LockKey,
-  SlidersHorizontal,
+  Moon,
+  Sun,
   X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { JuntaLogo } from '../../components/JuntaLogo';
+import { JuntaGlassCube, JuntaLogo } from '../../components/JuntaLogo';
+import { useTheme } from '../../components/ThemeContext';
 import type {
   ActionProposalEntry,
   ConsultationResponse,
@@ -38,10 +39,10 @@ interface ConsultationShellProps {
 const LOCAL_DRAFT_KEY = 'ja_dgfe_2028_active_draft_v1';
 
 const BLOCK_TABS: Array<{ id: 1 | 2 | 3 | 4; short: string; label: string }> = [
-  { id: 1, short: 'Bloque 1', label: 'Marco 2028-2034 e identificación' },
-  { id: 2, short: 'Bloque 2', label: 'Alineación estratégica' },
-  { id: 3, short: 'Bloque 3', label: 'Revisión y propuestas' },
-  { id: 4, short: 'Bloque 4', label: 'Resumen y firma' },
+  { id: 1, short: '01', label: 'Contexto' },
+  { id: 2, short: '02', label: 'Alineación' },
+  { id: 3, short: '03', label: 'Actuaciones' },
+  { id: 4, short: '04', label: 'Firma' },
 ];
 
 export const ConsultationShell: React.FC<ConsultationShellProps> = ({
@@ -49,6 +50,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
   onOpenAdmin,
   previewMode = false,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const [activeBlock, setActiveBlock] = useState<1 | 2 | 3 | 4>(1);
   const [viewMode, setViewMode] = useState<'guided' | 'all'>('guided');
   const [response, setResponse] = useState<ConsultationResponse>(() => {
@@ -77,7 +79,6 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
 
   const debounceRef = useRef<number | null>(null);
 
-  // Recuperar automáticamente si viene ?trace=...&token=... en la URL
   useEffect(() => {
     if (previewMode || typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -101,7 +102,6 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     }
   }, [previewMode]);
 
-  // Persistir borrador local inmediato
   useEffect(() => {
     if (previewMode || typeof window === 'undefined') return;
     try {
@@ -143,7 +143,6 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     [config.version, previewMode],
   );
 
-  // Autoguardado debounced en la nube
   useEffect(() => {
     if (previewMode) return;
     if (!response.respondent.consejeriaId && !response.respondent.contactEmail) return;
@@ -286,7 +285,6 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     let code = recoverCode.trim();
     let token = recoverToken.trim();
 
-    // Permitir pegar el enlace completo de recuperación en el campo del código
     if (code.includes('trace=') && code.includes('token=')) {
       try {
         const parsed = new URL(code);
@@ -336,74 +334,93 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     setTimeout(() => setCopiedRecovery(false), 2200);
   };
 
-  const statusBadge =
+  const statusLabel =
     config.status === 'piloto'
-      ? { label: 'Entorno Piloto', cls: 'bg-[var(--ja-amber-100)] text-[var(--ja-amber-700)]' }
+      ? 'Piloto'
       : config.status === 'abierta'
-        ? { label: 'Consulta Abierta', cls: 'bg-[var(--ja-green-100)] text-[var(--ja-green-900)]' }
-        : { label: 'Consulta Cerrada', cls: 'bg-[var(--ja-red-50)] text-[var(--ja-red-700)]' };
+        ? 'Abierta'
+        : 'Cerrada';
+
+  const statusClass =
+    config.status === 'piloto'
+      ? 'sr-badge-amber'
+      : config.status === 'abierta'
+        ? 'sr-badge-ok'
+        : 'sr-badge-red';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--ja-bg)]">
-      {/* Cabecera institucional */}
+    <div className="min-h-dvh flex flex-col bg-[var(--sr-bg-base)] text-[var(--sr-ink)]">
+      {/* Cabecera fija minimalista 56px estilo speedrun.a16z.com */}
       {!previewMode && (
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[var(--ja-border)]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <JuntaLogo subtitle={config.organismo} />
+        <header
+          className="sticky top-0 z-30 h-14 backdrop-blur-md border-b border-[var(--sr-border)]"
+          style={{ backgroundColor: 'var(--sr-bg-header)' }}
+        >
+          <div className="max-w-[1320px] h-full mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
+            <JuntaLogo />
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusBadge.cls}`}>
-                {statusBadge.label} · v{config.version}
-              </span>
+            {/* Navegación centrada limpia */}
+            <nav aria-label="Bloques" className="hidden md:flex items-center gap-6">
+              {BLOCK_TABS.map((tab) => {
+                const isActive = viewMode === 'guided' && activeBlock === tab.id;
+                const isDone = activeBlock > tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setViewMode('guided');
+                      goToBlock(tab.id);
+                    }}
+                    className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium transition whitespace-nowrap ${
+                      isActive
+                        ? 'text-[var(--sr-ink)]'
+                        : 'text-[var(--sr-ink-muted)] hover:text-[var(--sr-ink)]'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono-code text-[11px] ${
+                        isActive ? 'text-[var(--ja-accent)]' : 'opacity-65'
+                      }`}
+                    >
+                      {tab.short}
+                    </span>
+                    <span>{tab.label}</span>
+                    {isDone && (
+                      <CheckCircle size={12} weight="fill" className="text-[var(--ja-accent)]" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
 
-              {response.traceCode && (
-                <button
-                  type="button"
-                  onClick={copyRecoveryLink}
-                  title="Copiar enlace personal para continuar más tarde"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ja-green-200)] bg-[var(--ja-green-50)] px-2.5 py-1.5 text-xs font-medium text-[var(--ja-green-900)] hover:bg-[var(--ja-green-100)]"
-                >
-                  <CloudCheck size={15} weight="bold" />
-                  <span className="font-mono-code hidden md:inline">{response.traceCode}</span>
-                  <Copy size={13} />
-                  <span>{copiedRecovery ? 'Enlace copiado' : 'Enlace borrador'}</span>
-                </button>
-              )}
-
-              {saveState === 'saving' && (
-                <span className="text-xs text-[var(--ja-muted)]">Guardando...</span>
-              )}
-              {saveState === 'error' && (
-                <span className="text-xs text-[var(--ja-red-700)]" title={saveError || ''}>
-                  Error al guardar
-                </span>
-              )}
-
+            {/* Controles derecha */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setRecoverOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--ja-ink)]"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--sr-ink-secondary)] hover:text-[var(--sr-ink)] px-2 py-1 rounded-md transition"
+                title="Retomar un borrador guardado"
               >
                 <FolderOpen size={15} />
-                Retomar borrador
+                <span className="hidden sm:inline">Retomar</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleStartNew}
-                title="Empezar una nueva consulta limpia"
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ja-muted)]"
+                onClick={toggleTheme}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--sr-ink-secondary)] hover:text-[var(--sr-ink)] hover:bg-[var(--sr-btn-sec-bg-hover)] transition"
+                title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               >
-                <ArrowCounterClockwise size={14} />
-                <span className="hidden sm:inline">Nueva</span>
+                {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
               </button>
 
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#152019] hover:bg-[#00522B] text-white px-3 py-1.5 text-xs font-semibold transition"
+                className="sr-btn-primary whitespace-nowrap"
               >
-                <LockKey size={14} weight="bold" />
                 Acceso Admin
               </button>
             </div>
@@ -411,79 +428,131 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
         </header>
       )}
 
-      {/* Banner de título + barra de progreso */}
-      <div className="bg-gradient-to-b from-[#00522b] to-[#006837] text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div className="space-y-1.5 max-w-3xl">
-              <div className="text-xs font-semibold uppercase tracking-widest text-[#c3dfc8]">
-                Fondos Europeos 2028-2034 · Andalucía
-              </div>
-              <h1 className="font-display font-bold text-xl sm:text-3xl tracking-tight">
-                {config.title}
-              </h1>
-              <p className="text-xs sm:text-sm text-[#e6f2e8] leading-relaxed">{config.subtitle}</p>
+      {/* Hero arquitectónico estilo Speedrun */}
+      <section className="sr-hero-backdrop border-b border-[var(--sr-border)]">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-10 pb-8 sm:pt-14 sm:pb-10">
+          <div className="flex flex-col items-center text-center gap-5 max-w-3xl mx-auto">
+            <JuntaGlassCube size={64} />
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className={`text-[11px] font-mono-code font-semibold px-2.5 py-0.5 rounded-[6px] ${statusClass}`}>
+                {statusLabel.toUpperCase()} · v{config.version}
+              </span>
+              <span className="text-[11px] font-mono-code text-[var(--sr-ink-muted)] px-2.5 py-0.5 rounded-[6px] border border-[var(--sr-border)]">
+                DGFE · 2028-2034
+              </span>
+              {response.traceCode && (
+                <button
+                  type="button"
+                  onClick={copyRecoveryLink}
+                  className="sr-chip text-[11px] font-mono-code py-0.5 px-2.5"
+                  title="Copiar enlace personal para continuar más tarde"
+                >
+                  <CloudCheck size={13} weight="bold" className="text-[var(--ja-accent)]" />
+                  <span>{response.traceCode}</span>
+                  <Copy size={11} />
+                  {copiedRecovery && <span className="text-[var(--ja-accent)]">Copiado</span>}
+                </button>
+              )}
+              {saveState === 'saving' && (
+                <span className="text-[11px] text-[var(--sr-ink-muted)]">Guardando...</span>
+              )}
+              {saveState === 'error' && (
+                <span className="text-[11px]" style={{ color: 'var(--sr-red-ink)' }} title={saveError || ''}>
+                  Error al guardar
+                </span>
+              )}
             </div>
 
-            <div className="inline-flex items-center rounded-xl bg-white/10 p-1 border border-white/15 shrink-0 self-start">
+            <h1 className="font-display font-semibold text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.03] tracking-[-0.052em] text-[var(--sr-ink)]">
+              {config.title}
+            </h1>
+
+            <p className="text-sm sm:text-base text-[var(--sr-ink-secondary)] leading-relaxed max-w-[60ch]">
+              {config.subtitle}
+            </p>
+
+            {/* Controles de vista y nueva consulta */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setViewMode('guided')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  viewMode === 'guided' ? 'bg-white text-[#00522b]' : 'text-white hover:bg-white/10'
-                }`}
+                className={`sr-chip ${viewMode === 'guided' ? 'sr-chip-selected' : ''}`}
               >
-                <SlidersHorizontal size={14} />
                 Modo guiado
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('all')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  viewMode === 'all' ? 'bg-white text-[#00522b]' : 'text-white hover:bg-white/10'
-                }`}
+                className={`sr-chip ${viewMode === 'all' ? 'sr-chip-selected' : ''}`}
               >
                 Vista completa
+              </button>
+              <button
+                type="button"
+                onClick={handleStartNew}
+                className="sr-chip"
+                title="Empezar una nueva consulta limpia"
+              >
+                <ArrowCounterClockwise size={13} />
+                Nueva consulta
               </button>
             </div>
           </div>
 
           {/* Stepper de 4 Bloques */}
           {viewMode === 'guided' && (
-            <nav aria-label="Bloques de la consulta" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <nav
+              aria-label="Progreso de los 4 bloques"
+              className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-2.5"
+            >
               {BLOCK_TABS.map((tab) => {
                 const isActive = activeBlock === tab.id;
                 const isDone = activeBlock > tab.id;
+                const fullLabels: Record<1 | 2 | 3 | 4, string> = {
+                  1: 'Marco e identificación',
+                  2: 'Alineación estratégica',
+                  3: 'Revisión y propuestas',
+                  4: 'Resumen y firma',
+                };
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => goToBlock(tab.id)}
-                    className={`rounded-xl px-3.5 py-2.5 text-left transition border ${
+                    className={`rounded-[10px] px-4 py-3 text-left transition border ${
                       isActive
-                        ? 'bg-white text-[#00522b] border-white shadow-sm'
-                        : isDone
-                          ? 'bg-white/15 text-white border-white/25 hover:bg-white/20'
-                          : 'bg-white/5 text-[#e6f2e8] border-white/10 hover:bg-white/10'
+                        ? 'bg-[var(--sr-btn-bg)] text-[var(--sr-btn-ink)] border-[var(--sr-btn-bg)]'
+                        : 'bg-[var(--sr-bg-card)] text-[var(--sr-ink-secondary)] border-[var(--sr-border)] hover:border-[var(--sr-border-strong)] hover:text-[var(--sr-ink)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider">
-                      <span>{tab.short}</span>
-                      {isDone && <CheckCircle size={14} weight="fill" />}
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code">
+                      <span className={isActive ? 'opacity-70 font-semibold' : 'opacity-55'}>
+                        BLOQUE {tab.short}
+                      </span>
+                      {isDone && (
+                        <CheckCircle
+                          size={14}
+                          weight="fill"
+                          style={{ color: isActive ? 'currentColor' : 'var(--ja-accent)' }}
+                        />
+                      )}
                     </div>
-                    <div className="text-xs sm:text-sm font-semibold mt-0.5 truncate">{tab.label}</div>
+                    <div className="text-[13.5px] font-medium mt-1 truncate">
+                      {fullLabels[tab.id]}
+                    </div>
                   </button>
                 );
               })}
             </nav>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Contenido principal */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-12">
         {config.status === 'cerrada' && !previewMode && (
-          <div className="mb-6 rounded-xl border border-[var(--ja-amber-200)] bg-[var(--ja-amber-100)] p-4 text-sm text-[#5c3d00]">
+          <div className="mb-6 rounded-[12px] px-4 py-3.5 text-sm sr-badge-amber">
             El periodo ordinario de consulta figura actualmente como <strong>cerrado</strong>. Puede consultar o
             descargar su borrador, o contactar con la DGFE si requiere reapertura.
           </div>
@@ -493,10 +562,10 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeBlock}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             >
               {activeBlock === 1 && (
                 <Block1IntroAndId
@@ -544,7 +613,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
             </motion.div>
           </AnimatePresence>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-12">
             <Block1IntroAndId
               config={config}
               response={response}
@@ -587,73 +656,138 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
         )}
       </main>
 
-      {/* Pie institucional */}
+      {/* Footer minimalista de 3 columnas estilo speedrun.a16z.com */}
       {!previewMode && (
-        <footer className="border-t border-[var(--ja-border)] bg-white py-4">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ja-muted)]">
-            <span>{config.organismo} · Consulta Programación 2028-2034</span>
-            <span>Versión activa v{config.version}</span>
+        <footer className="border-t border-[var(--sr-border)] bg-[var(--sr-bg-base)] mt-12">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-12">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-10 border-b border-[var(--sr-border)]">
+              <div className="space-y-3">
+                <div className="text-xs font-semibold text-[var(--sr-ink)]">Consulta</div>
+                <ul className="space-y-2 text-xs text-[var(--sr-ink-muted)]">
+                  <li>
+                    <button type="button" onClick={() => goToBlock(1)} className="hover:text-[var(--sr-ink)] transition">
+                      Bloque 01 · Marco e identificación
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => goToBlock(2)} className="hover:text-[var(--sr-ink)] transition">
+                      Bloque 02 · Alineación estratégica
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => goToBlock(3)} className="hover:text-[var(--sr-ink)] transition">
+                      Bloque 03 · Revisión y propuestas
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => goToBlock(4)} className="hover:text-[var(--sr-ink)] transition">
+                      Bloque 04 · Resumen y firma
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-3">
+                <div className="text-xs font-semibold text-[var(--sr-ink)]">Gestión</div>
+                <ul className="space-y-2 text-xs text-[var(--sr-ink-muted)]">
+                  <li>
+                    <button type="button" onClick={() => setRecoverOpen(true)} className="hover:text-[var(--sr-ink)] transition">
+                      Retomar borrador guardado
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={onOpenAdmin} className="hover:text-[var(--sr-ink)] transition">
+                      Estudio Admin No-Code
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={handleStartNew} className="hover:text-[var(--sr-ink)] transition">
+                      Iniciar nueva consulta
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-3">
+                <div className="text-xs font-semibold text-[var(--sr-ink)]">Trazabilidad</div>
+                <p className="text-xs text-[var(--sr-ink-muted)] leading-relaxed max-w-[36ch]">
+                  {config.organismo}. Exportación oficial en PDF lista para firma electrónica con huella SHA-256 y dataset consolidado en Excel.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--sr-ink-muted)]">
+              <span>© 2026–2027 Junta de Andalucía · Dirección General de Fondos Europeos</span>
+              <span className="font-mono-code">Versión activa v{config.version} · Región UE cdg1</span>
+            </div>
           </div>
         </footer>
       )}
 
       {/* Modal Retomar Borrador */}
       {recoverOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[var(--ja-border)] max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div
+            className="rounded-[16px] border border-[var(--sr-border-strong)] max-w-md w-full p-6 space-y-4 shadow-2xl"
+            style={{ backgroundColor: 'var(--sr-bg-modal)' }}
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-base text-[var(--ja-ink)]">
+              <h3 className="font-display font-semibold text-base tracking-[-0.02em] text-[var(--sr-ink)]">
                 Retomar consulta guardada
               </h3>
               <button
                 type="button"
                 onClick={() => setRecoverOpen(false)}
-                className="p-1 rounded-lg hover:bg-[var(--ja-bg)]"
+                className="p-1.5 rounded-lg text-[var(--sr-ink-muted)] hover:text-[var(--sr-ink)] hover:bg-[var(--sr-btn-sec-bg-hover)]"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
-            <p className="text-xs text-[var(--ja-muted)]">
+            <p className="text-xs text-[var(--sr-ink-muted)] leading-relaxed">
               Pegue el enlace completo de recuperación o introduzca su código de trazabilidad y clave de acceso.
             </p>
-            <form onSubmit={handleRecoverSubmit} className="space-y-3">
+            <form onSubmit={handleRecoverSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[var(--ja-ink)] mb-1">
+                <label className="block text-xs font-medium text-[var(--sr-ink-secondary)] mb-1.5">
                   Código de trazabilidad (o enlace completo)
                 </label>
                 <input
                   type="text"
-                  className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm font-mono-code"
+                  className="sr-input font-mono-code"
                   placeholder="DGFE-2028-20270115-AB12"
                   value={recoverCode}
                   onChange={(e) => setRecoverCode(e.target.value)}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--ja-ink)] mb-1">
+                <label className="block text-xs font-medium text-[var(--sr-ink-secondary)] mb-1.5">
                   Clave / Token de recuperación
                 </label>
                 <input
                   type="text"
-                  className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm font-mono-code"
+                  className="sr-input font-mono-code"
                   placeholder="Token incluido en su enlace de borrador"
                   value={recoverToken}
                   onChange={(e) => setRecoverToken(e.target.value)}
                 />
               </div>
-              {recoverError && <p className="text-xs text-[var(--ja-red-700)]">{recoverError}</p>}
+              {recoverError && (
+                <p className="text-xs" style={{ color: 'var(--sr-red-ink)' }}>
+                  {recoverError}
+                </p>
+              )}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setRecoverOpen(false)}
-                  className="rounded-xl border border-[var(--ja-border)] px-4 py-2 text-xs font-semibold"
+                  className="sr-btn-secondary"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={recoverLoading}
-                  className="rounded-xl bg-[var(--ja-green-700)] text-white px-4 py-2 text-xs font-semibold hover:bg-[var(--ja-green-900)]"
+                  className="sr-btn-primary"
                 >
                   {recoverLoading ? 'Buscando...' : 'Abrir borrador'}
                 </button>

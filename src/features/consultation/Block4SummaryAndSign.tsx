@@ -7,7 +7,6 @@ import {
   FileXls,
   Fingerprint,
   PaperPlaneTilt,
-  SealCheck,
   UploadSimple,
   WarningCircle,
 } from '@phosphor-icons/react';
@@ -117,377 +116,376 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
   const fseActions = response.actions.filter((a) => a.fund === 'FSE+');
 
   return (
-    <div className="space-y-6">
-      <section className="ja-card overflow-hidden">
-        <div className="ja-band-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <SealCheck size={20} weight="bold" />
-            <h2 className="font-display font-bold text-base sm:text-lg">
-              Bloque 4. Resumen, revisión final y firma de la consulta
+    <div className="space-y-8">
+      <section className="sr-card p-6 sm:p-8 space-y-7">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--sr-border)] pb-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-[11px] font-mono-code uppercase tracking-[0.08em] text-[var(--ja-accent)]">
+              Bloque 04 · Revisión y formalización
+            </div>
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-[-0.035em] leading-[1.1] text-[var(--sr-ink)]">
+              Resumen final y firma de la consulta
             </h2>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/80 text-[var(--ja-green-900)]">
+          <span
+            className={`text-xs font-mono-code px-2.5 py-1 rounded-[6px] shrink-0 ${
+              response.status === 'firmada'
+                ? 'sr-badge-ok'
+                : response.status === 'enviada'
+                  ? 'sr-badge-blue'
+                  : 'sr-badge-amber'
+            }`}
+          >
             {response.status === 'firmada'
-              ? 'Firmada electrónicamente'
+              ? 'FIRMADA'
               : response.status === 'enviada'
-                ? 'Confirmada · Lista para firma'
-                : 'En revisión previa'}
+                ? 'CONFIRMADA'
+                : 'EN REVISIÓN'}
           </span>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
-          <p className="text-sm text-[var(--ja-ink)] leading-relaxed">{config.block4.introText}</p>
+        <p className="text-sm sm:text-[15px] text-[var(--sr-ink-secondary)] leading-relaxed max-w-[70ch]">
+          {config.block4.introText}
+        </p>
 
-          {/* Checklist de revisión */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              {
-                block: 1 as const,
-                title: '1. Identificación',
-                ok: checklist.idOk,
-                detail: response.respondent.consejeriaName
-                  ? `${response.respondent.consejeriaName}`
-                  : 'Faltan datos obligatorios',
-              },
-              {
-                block: 2 as const,
-                title: '2. Alineación estratégica',
-                ok: checklist.alignOk,
-                detail: `${response.alignments.length} OE vinculados`,
-              },
-              {
-                block: 3 as const,
-                title: '3. Actuaciones 2028-2034',
-                ok: checklist.actionsOk,
-                detail: `${federActions.length} FEDER · ${fseActions.length} FSE+`,
-              },
-            ].map((item) => (
-              <button
-                key={item.block}
-                type="button"
-                onClick={() => onGoToBlock(item.block)}
-                className={`rounded-xl border p-3.5 text-left transition ${
-                  item.ok
-                    ? 'border-[var(--ja-green-200)] bg-[var(--ja-green-50)]/70 hover:border-[var(--ja-green-600)]'
-                    : 'border-[var(--ja-amber-200)] bg-[var(--ja-amber-100)]/60 hover:border-[var(--ja-amber-700)]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[var(--ja-ink)]">{item.title}</span>
-                  {item.ok ? (
-                    <CheckCircle size={17} weight="fill" className="text-[var(--ja-green-700)]" />
-                  ) : (
-                    <WarningCircle size={17} weight="fill" className="text-[var(--ja-amber-700)]" />
-                  )}
-                </div>
-                <p className="text-xs text-[var(--ja-muted)] mt-1 truncate">{item.detail}</p>
-                <span className="text-[11px] font-semibold text-[var(--ja-green-700)] mt-1 inline-block">
-                  Revisar bloque
+        {/* Checklist de 3 tarjetas */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            {
+              block: 1 as const,
+              code: '01',
+              title: 'Identificación',
+              ok: checklist.idOk,
+              detail: response.respondent.consejeriaName || 'Faltan datos obligatorios',
+            },
+            {
+              block: 2 as const,
+              code: '02',
+              title: 'Alineación estratégica',
+              ok: checklist.alignOk,
+              detail: `${response.alignments.length} OE vinculados`,
+            },
+            {
+              block: 3 as const,
+              code: '03',
+              title: 'Actuaciones 2028-2034',
+              ok: checklist.actionsOk,
+              detail: `${federActions.length} FEDER · ${fseActions.length} FSE+`,
+            },
+          ].map((item) => (
+            <button
+              key={item.block}
+              type="button"
+              onClick={() => onGoToBlock(item.block)}
+              className={`rounded-[12px] p-4 text-left transition ${
+                item.ok ? 'sr-badge-ok' : 'sr-badge-amber'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs font-mono-code">
+                <span>
+                  {item.code} · {item.title.toUpperCase()}
                 </span>
-              </button>
-            ))}
+                {item.ok ? <CheckCircle size={16} weight="fill" /> : <WarningCircle size={16} weight="fill" />}
+              </div>
+              <p className="text-xs mt-2 truncate text-[var(--sr-ink)]">{item.detail}</p>
+              <span className="text-[11px] underline underline-offset-4 mt-2 inline-block opacity-80">
+                Revisar bloque
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Vista consolidada */}
+        <div className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-5 space-y-5">
+          <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
+            Vista consolidada de respuestas
           </div>
 
-          {/* Resumen consolidado */}
-          <div className="rounded-2xl border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 sm:p-5 space-y-4">
-            <h3 className="font-display font-bold text-sm uppercase tracking-wider text-[var(--ja-green-900)]">
-              Vista consolidada de respuestas
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm bg-white rounded-xl border border-[var(--ja-border)] p-4">
-              <div>
-                <span className="font-semibold text-[var(--ja-muted)]">Consejería: </span>
-                <span className="text-[var(--ja-ink)]">{response.respondent.consejeriaName || '—'}</span>
-              </div>
-              <div>
-                <span className="font-semibold text-[var(--ja-muted)]">Centro Directivo: </span>
-                <span className="text-[var(--ja-ink)]">
-                  {response.respondent.customCentroDirectivo || response.respondent.centroDirectivoName || '—'}
-                </span>
-              </div>
-              <div>
-                <span className="font-semibold text-[var(--ja-muted)]">Responsable: </span>
-                <span className="text-[var(--ja-ink)]">
-                  {response.respondent.contactName || '—'} ({response.respondent.contactRole || '—'})
-                </span>
-              </div>
-              <div>
-                <span className="font-semibold text-[var(--ja-muted)]">Ámbito: </span>
-                <span className="text-[var(--ja-ink)]">
-                  {response.respondent.selectedFunds.join(' + ') || '—'}
-                </span>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] p-4">
+            <div>
+              <span className="text-[var(--sr-ink-muted)]">Consejería: </span>
+              <span className="text-[var(--sr-ink)] font-medium">{response.respondent.consejeriaName || '—'}</span>
             </div>
-
-            {response.alignments.length > 0 && (
-              <div className="bg-white rounded-xl border border-[var(--ja-border)] p-4 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wide text-[var(--ja-green-900)]">
-                  Alineación estratégica ({response.alignments.length} Objetivos Específicos)
-                </div>
-                <div className="divide-y divide-[var(--ja-border)]">
-                  {response.alignments.map((al) => (
-                    <div key={al.id} className="py-2 text-xs">
-                      <div className="font-semibold text-[var(--ja-ink)]">
-                        [{al.fund}] {al.parentLabel} · {al.oeLabel}
-                      </div>
-                      <div className="text-[var(--ja-muted)] mt-0.5">
-                        UE: {al.euStrategies.join(', ') || '—'} | Nac.:{' '}
-                        {al.nationalInstruments.join(', ') || '—'} | Reg.:{' '}
-                        {al.regionalInstruments.join(', ') || '—'}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {response.actions.length > 0 && (
-              <div className="bg-white rounded-xl border border-[var(--ja-border)] p-4 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wide text-[var(--ja-green-900)]">
-                  Actuaciones revisadas y propuestas ({response.actions.length})
-                </div>
-                <div className="divide-y divide-[var(--ja-border)]">
-                  {response.actions.map((act) => {
-                    const fields = getVisibleActionFields(config, act.decision);
-                    return (
-                      <div key={act.id} className="py-2.5 text-xs space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-[var(--ja-green-900)]">[{act.fund}]</span>
-                          <span className="font-semibold px-2 py-0.5 rounded bg-[var(--ja-green-50)] text-[var(--ja-green-900)]">
-                            {DECISION_LABELS[act.decision]}
-                          </span>
-                          <span className="text-[var(--ja-muted)]">{act.oeLabel}</span>
-                        </div>
-                        <div className="font-medium text-[var(--ja-ink)]">
-                          {act.decision === 'nueva'
-                            ? formatAnswerValue(act.fieldValues['fld-titulo-nueva'])
-                            : act.taLabel}
-                        </div>
-                        <div className="text-[var(--ja-muted)]">
-                          {fields
-                            .map((f) => {
-                              const v = formatAnswerValue(act.fieldValues[f.id]);
-                              return v !== '—' ? `${f.label}: ${v}` : null;
-                            })
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <div>
+              <span className="text-[var(--sr-ink-muted)]">Centro Directivo: </span>
+              <span className="text-[var(--sr-ink)] font-medium">
+                {response.respondent.customCentroDirectivo || response.respondent.centroDirectivoName || '—'}
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--sr-ink-muted)]">Responsable: </span>
+              <span className="text-[var(--sr-ink)]">
+                {response.respondent.contactName || '—'} ({response.respondent.contactRole || '—'})
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--sr-ink-muted)]">Ámbito: </span>
+              <span className="text-[var(--sr-ink)] font-mono-code">
+                {response.respondent.selectedFunds.join(' + ') || '—'}
+              </span>
+            </div>
           </div>
 
-          {/* Campos adicionales de Bloque 4 */}
-          {block4Fields.length > 0 && (
-            <div className="space-y-4">
-              {block4Fields.map((field) => (
-                <DynamicFieldRenderer
-                  key={field.id}
-                  field={field}
-                  value={response.block4Answers[field.id]}
-                  onChange={(val) => onUpdateBlock4Answer(field.id, val)}
-                  showError={showValidationErrors && isFieldMissing(field, response.block4Answers[field.id])}
-                />
-              ))}
+          {response.alignments.length > 0 && (
+            <div className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] p-4 space-y-2.5">
+              <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                Alineación estratégica ({response.alignments.length})
+              </div>
+              <div className="divide-y divide-[var(--sr-border)]">
+                {response.alignments.map((al) => (
+                  <div key={al.id} className="py-2.5 text-xs">
+                    <div className="font-medium text-[var(--sr-ink)]">
+                      [{al.fund}] {al.parentLabel} · {al.oeLabel}
+                    </div>
+                    <div className="text-[var(--sr-ink-muted)] mt-1">
+                      UE: {al.euStrategies.join(', ') || '—'} | Nac.: {al.nationalInstruments.join(', ') || '—'} |
+                      Reg.: {al.regionalInstruments.join(', ') || '—'}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Confirmación y trazabilidad */}
-          <div className="rounded-2xl border border-[var(--ja-green-200)] bg-[var(--ja-green-50)] p-5 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm font-display font-bold text-[var(--ja-green-900)]">
-                  <Fingerprint size={18} weight="bold" />
-                  Trazabilidad y formalización definitiva
+          {response.actions.length > 0 && (
+            <div className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] p-4 space-y-2.5">
+              <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                Actuaciones revisadas y propuestas ({response.actions.length})
+              </div>
+              <div className="divide-y divide-[var(--sr-border)]">
+                {response.actions.map((act) => {
+                  const fields = getVisibleActionFields(config, act.decision);
+                  return (
+                    <div key={act.id} className="py-2.5 text-xs space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-code font-semibold text-[var(--sr-ink)]">[{act.fund}]</span>
+                        <span className="font-mono-code text-[11px] px-2 py-0.5 rounded-[5px] sr-badge-ok">
+                          {DECISION_LABELS[act.decision]}
+                        </span>
+                        <span className="text-[var(--sr-ink-muted)]">{act.oeLabel}</span>
+                      </div>
+                      <div className="font-medium text-[var(--sr-ink)]">
+                        {act.decision === 'nueva'
+                          ? formatAnswerValue(act.fieldValues['fld-titulo-nueva'])
+                          : act.taLabel}
+                      </div>
+                      <div className="text-[var(--sr-ink-muted)]">
+                        {fields
+                          .map((f) => {
+                            const v = formatAnswerValue(act.fieldValues[f.id]);
+                            return v !== '—' ? `${f.label}: ${v}` : null;
+                          })
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Campos adicionales Bloque 4 */}
+        {block4Fields.length > 0 && (
+          <div className="space-y-5">
+            {block4Fields.map((field) => (
+              <DynamicFieldRenderer
+                key={field.id}
+                field={field}
+                value={response.block4Answers[field.id]}
+                onChange={(val) => onUpdateBlock4Answer(field.id, val)}
+                showError={showValidationErrors && isFieldMissing(field, response.block4Answers[field.id])}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Confirmación y trazabilidad */}
+        <div className="rounded-[12px] border border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--sr-ink)]">
+                <Fingerprint size={18} className="text-[var(--ja-accent)]" />
+                Trazabilidad y formalización definitiva
+              </div>
+              <p className="text-xs text-[var(--sr-ink-muted)] max-w-2xl leading-relaxed">
+                {config.block4.deliveryInstructions}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isSaving || !checklist.idOk}
+              onClick={onConfirmSubmission}
+              className="sr-btn-primary-lg shrink-0"
+            >
+              <PaperPlaneTilt size={16} weight="bold" />
+              <span>
+                {response.status === 'borrador' ? 'Confirmar y sellar' : 'Actualizar envío'}
+              </span>
+            </button>
+          </div>
+
+          {!checklist.idOk && (
+            <p className="text-xs" style={{ color: 'var(--sr-amber-ink)' }}>
+              Complete los datos obligatorios del Bloque 1 para confirmar el envío definitivo.
+            </p>
+          )}
+
+          {response.traceCode && (
+            <div className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <span className="text-[var(--sr-ink-muted)] block">Código de trazabilidad</span>
+                <span className="font-mono-code font-semibold text-sm text-[var(--ja-accent)]">
+                  {response.traceCode}
+                </span>
+              </div>
+              <div>
+                <span className="text-[var(--sr-ink-muted)] block">Huella SHA-256</span>
+                <span className="font-mono-code text-[var(--sr-ink)] break-all">
+                  {response.contentHash ? `${response.contentHash.slice(0, 24)}...` : 'Pendiente'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[var(--sr-ink-muted)] block">Enlace personal</span>
+                  <span className="text-[var(--sr-ink-secondary)]">Retomar o firmar luego</span>
                 </div>
-                <p className="text-xs text-[var(--ja-ink)] max-w-2xl">
-                  {config.block4.deliveryInstructions}
+                <button type="button" onClick={handleCopyRecovery} className="sr-btn-secondary py-1.5 px-2.5 text-xs shrink-0">
+                  <Copy size={13} />
+                  {copiedLink ? 'Copiado' : 'Copiar'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Descargas PDF + Excel */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <button
+            type="button"
+            onClick={() => exportResponseToPdf(response, config)}
+            className="rounded-[12px] border border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] hover:bg-[var(--sr-bg-elevated)] p-5 text-left transition flex items-center gap-4"
+          >
+            <div className="h-11 w-11 rounded-[9px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] text-[var(--sr-ink)] flex items-center justify-center shrink-0">
+              <FilePdf size={22} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[var(--sr-ink)]">
+                Exportar PDF para firma electrónica
+              </div>
+              <p className="text-xs text-[var(--sr-ink-muted)] mt-1 leading-relaxed">
+                Documento A4 oficial con trazabilidad y espacio para Autofirma / Port@firmas.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportSingleResponseExcel(response, config)}
+            className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] hover:border-[var(--sr-border-strong)] hover:bg-[var(--sr-bg-elevated)] p-5 text-left transition flex items-center gap-4"
+          >
+            <div className="h-11 w-11 rounded-[9px] border border-[var(--sr-border)] bg-[var(--sr-bg-elevated)] text-[var(--sr-ink)] flex items-center justify-center shrink-0">
+              <FileXls size={22} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[var(--sr-ink)]">
+                Exportar Excel estructurado (.xlsx)
+              </div>
+              <p className="text-xs text-[var(--sr-ink-muted)] mt-1 leading-relaxed">
+                Libro multi-hoja editable diferenciando alineación y actuaciones FEDER y FSE+.
+              </p>
+            </div>
+          </button>
+        </div>
+
+        {/* Subida PDF firmado */}
+        {config.block4.enableSignedPdfUpload && (
+          <div className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-5 space-y-3.5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-[var(--sr-ink)]">
+                  Entrega del PDF firmado electrónicamente
+                </h4>
+                <p className="text-xs text-[var(--sr-ink-muted)] mt-1 leading-relaxed">
+                  {config.block4.signatureInstructions}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={isSaving || !checklist.idOk}
-                onClick={onConfirmSubmission}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ja-green-700)] hover:bg-[var(--ja-green-900)] disabled:opacity-50 text-white font-semibold px-5 py-3 text-sm transition shadow-sm shrink-0"
-              >
-                <PaperPlaneTilt size={17} weight="bold" />
-                {response.status === 'borrador'
-                  ? 'Confirmar consulta y sellar trazabilidad'
-                  : 'Actualizar envío confirmado'}
-              </button>
+              {response.signedPdf && (
+                <span className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs font-mono-code shrink-0 sr-badge-ok">
+                  <CheckCircle size={13} weight="fill" /> FIRMADA
+                </span>
+              )}
             </div>
 
-            {!checklist.idOk && (
-              <p className="text-xs font-medium text-[var(--ja-amber-700)]">
-                Complete los datos obligatorios del Bloque 1 (Consejería, Centro Directivo y persona responsable) para
-                confirmar el envío definitivo.
-              </p>
-            )}
-
-            {response.traceCode && (
-              <div className="rounded-xl bg-white border border-[var(--ja-green-200)] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            {response.signedPdf ? (
+              <div className="rounded-[10px] border border-[var(--ja-accent-border)] bg-[var(--ja-accent-soft)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
-                  <span className="text-[var(--ja-muted)] block">Código de trazabilidad</span>
-                  <span className="font-mono-code font-bold text-sm text-[var(--ja-green-900)]">
-                    {response.traceCode}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[var(--ja-muted)] block">Huella de integridad (SHA-256)</span>
-                  <span className="font-mono-code text-[var(--ja-ink)] break-all">
-                    {response.contentHash ? `${response.contentHash.slice(0, 24)}...` : 'Pendiente'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-[var(--ja-muted)] block">Enlace para retomar</span>
-                    <span className="text-[var(--ja-ink)]">Guárdelo para editar o firmar más tarde</span>
+                  <div className="font-semibold text-[var(--sr-ink)]">{response.signedPdf.filename}</div>
+                  <div className="text-[var(--sr-ink-muted)] tabular-nums mt-0.5">
+                    Registrado el {formatDateEs(response.signedPdf.uploadedAt)} ·{' '}
+                    {Math.round(response.signedPdf.sizeBytes / 1024)} KB
                   </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/signed-pdf?traceCode=${encodeURIComponent(response.traceCode)}&editToken=${encodeURIComponent(response.editToken)}`}
+                    className="sr-btn-primary"
+                  >
+                    Descargar copia
+                  </a>
                   <button
                     type="button"
-                    onClick={handleCopyRecovery}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-border)] px-2.5 py-1.5 text-xs font-semibold hover:bg-[var(--ja-bg)] shrink-0"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="sr-btn-secondary"
                   >
-                    <Copy size={14} />
-                    {copiedLink ? 'Copiado' : 'Copiar enlace'}
+                    Reemplazar
                   </button>
                 </div>
               </div>
-            )}
-          </div>
-
-          {/* Descargas PDF + Excel */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button
-              type="button"
-              onClick={() => exportResponseToPdf(response, config)}
-              className="rounded-2xl border border-[var(--ja-green-700)] bg-white hover:bg-[var(--ja-green-50)] p-4 text-left transition flex items-center gap-4 shadow-xs"
-            >
-              <div className="h-11 w-11 rounded-xl bg-[var(--ja-green-100)] text-[var(--ja-green-900)] flex items-center justify-center shrink-0">
-                <FilePdf size={24} weight="duotone" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-[var(--ja-ink)]">
-                  Exportar PDF para firma electrónica
-                </div>
-                <p className="text-xs text-[var(--ja-muted)] mt-0.5">
-                  Documento A4 institucional con código de trazabilidad y espacio oficial para Autofirma / Port@firmas.
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => exportSingleResponseExcel(response, config)}
-              className="rounded-2xl border border-[var(--ja-border)] bg-white hover:border-[var(--ja-green-600)] hover:bg-[var(--ja-green-50)]/50 p-4 text-left transition flex items-center gap-4 shadow-xs"
-            >
-              <div className="h-11 w-11 rounded-xl bg-[var(--ja-green-100)] text-[var(--ja-green-900)] flex items-center justify-center shrink-0">
-                <FileXls size={24} weight="duotone" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-[var(--ja-ink)]">
-                  Exportar Excel estructurado (.xlsx)
-                </div>
-                <p className="text-xs text-[var(--ja-muted)] mt-0.5">
-                  Libro multi-hoja editable diferenciando alineación estratégica y actuaciones FEDER y FSE+.
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {/* Subida de PDF firmado electrónicamente */}
-          {config.block4.enableSignedPdfUpload && (
-            <div className="rounded-2xl border border-[var(--ja-border)] bg-white p-5 space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h4 className="text-sm font-bold text-[var(--ja-ink)]">
-                    Entrega del documento PDF firmado electrónicamente
-                  </h4>
-                  <p className="text-xs text-[var(--ja-muted)] mt-0.5">
-                    {config.block4.signatureInstructions}
-                  </p>
-                </div>
-                {response.signedPdf && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ja-green-100)] text-[var(--ja-green-900)] px-3 py-1 text-xs font-bold shrink-0">
-                    <CheckCircle size={15} weight="fill" /> Firmada
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={!response.traceCode || uploadingPdf}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="sr-chip py-2.5 px-4"
+                >
+                  <UploadSimple size={16} weight="bold" />
+                  {uploadingPdf ? 'Subiendo documento...' : 'Adjuntar PDF firmado (.pdf, máx. 4 MB)'}
+                </button>
+                {!response.traceCode && (
+                  <span className="text-xs text-[var(--sr-ink-muted)]">
+                    Confirme primero la consulta para habilitar la carga del PDF firmado.
                   </span>
                 )}
               </div>
+            )}
 
-              {response.signedPdf ? (
-                <div className="rounded-xl bg-[var(--ja-green-50)] border border-[var(--ja-green-200)] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div>
-                    <div className="font-bold text-[var(--ja-green-900)]">{response.signedPdf.filename}</div>
-                    <div className="text-[var(--ja-muted)]">
-                      Registrado el {formatDateEs(response.signedPdf.uploadedAt)} ·{' '}
-                      {Math.round(response.signedPdf.sizeBytes / 1024)} KB
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={`/api/signed-pdf?traceCode=${encodeURIComponent(response.traceCode)}&editToken=${encodeURIComponent(response.editToken)}`}
-                      className="rounded-lg border border-[var(--ja-green-700)] bg-white px-3 py-1.5 font-semibold text-[var(--ja-green-900)] hover:bg-[var(--ja-green-100)]"
-                    >
-                      Descargar copia subida
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="rounded-lg border border-[var(--ja-border)] bg-white px-3 py-1.5 font-semibold text-[var(--ja-ink)]"
-                    >
-                      Reemplazar PDF
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    disabled={!response.traceCode || uploadingPdf}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[var(--ja-green-700)] bg-[var(--ja-green-50)]/60 hover:bg-[var(--ja-green-100)]/60 disabled:opacity-50 px-4 py-3 text-xs sm:text-sm font-semibold text-[var(--ja-green-900)] transition"
-                  >
-                    <UploadSimple size={18} weight="bold" />
-                    {uploadingPdf
-                      ? 'Subiendo documento firmado...'
-                      : 'Adjuntar PDF firmado electrónicamente (.pdf, máx. 4 MB)'}
-                  </button>
-                  {!response.traceCode && (
-                    <span className="text-xs text-[var(--ja-muted)]">
-                      Confirme o guarde la consulta primero para habilitar la carga del PDF firmado.
-                    </span>
-                  )}
-                </div>
-              )}
+            {uploadError && (
+              <p className="text-xs" style={{ color: 'var(--sr-red-ink)' }}>
+                {uploadError}
+              </p>
+            )}
 
-              {uploadError && <p className="text-xs font-medium text-[var(--ja-red-700)]">{uploadError}</p>}
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/pdf"
-                className="hidden"
-                onChange={(e) => {
-                  void handleFilePick(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </div>
-          )}
-
-          <div className="flex items-center justify-between pt-2">
-            <button
-              type="button"
-              onClick={onPrev}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] text-[var(--ja-ink)] font-semibold px-4 py-2.5 text-sm transition"
-            >
-              <ArrowLeft size={16} />
-              Anterior: Bloque 3
-            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                void handleFilePick(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
           </div>
+        )}
+
+        <div className="flex items-center justify-between pt-2">
+          <button type="button" onClick={onPrev} className="sr-btn-secondary">
+            <ArrowLeft size={15} />
+            Anterior: Bloque 3
+          </button>
         </div>
       </section>
     </div>

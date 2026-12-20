@@ -61,30 +61,30 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ responses }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="ja-card p-5 space-y-4">
+        <div className="sr-card p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
+            <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
               Distribución de propuestas 2028-2034
             </h3>
-            <span className="text-xs text-[var(--ja-muted)]">
+            <span className="text-[11px] font-mono-code text-[var(--sr-ink-muted)] tabular-nums">
               {stats.federCount} FEDER · {stats.fseCount} FSE+
             </span>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {(['mantener', 'modificar', 'nueva', 'eliminar'] as ActionDecision[]).map((dec) => {
               const count = stats.byDecision[dec];
               const pct = stats.totalActions ? Math.round((count / stats.totalActions) * 100) : 0;
               return (
-                <div key={dec} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span>{DECISION_LABELS[dec]}</span>
-                    <span className="font-mono-code">
+                <div key={dec} className="space-y-1.5">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[var(--sr-ink-secondary)]">{DECISION_LABELS[dec]}</span>
+                    <span className="font-mono-code tabular-nums text-[var(--sr-ink)]">
                       {count} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-[var(--ja-bg)] border border-[var(--ja-border)] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[var(--sr-border)] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--ja-green-700)] transition-all"
+                      className="h-full bg-[var(--ja-accent)] transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -94,23 +94,23 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ responses }) => {
           </div>
         </div>
 
-        <div className="ja-card p-5 space-y-4">
-          <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
+        <div className="sr-card p-6 space-y-5">
+          <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
             Objetivos Políticos / Prioridades con mayor actividad
           </h3>
           {stats.topParents.length === 0 ? (
-            <p className="text-xs text-[var(--ja-muted)]">Sin actuaciones registradas todavía.</p>
+            <p className="text-xs text-[var(--sr-ink-muted)]">Sin actuaciones registradas todavía.</p>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {stats.topParents.map(([label, count]) => (
-                <div key={label} className="space-y-1">
+                <div key={label} className="space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <span className="truncate pr-2 font-medium">{label}</span>
-                    <span className="font-mono-code font-bold">{count}</span>
+                    <span className="truncate pr-2 text-[var(--sr-ink-secondary)]">{label}</span>
+                    <span className="font-mono-code font-semibold tabular-nums text-[var(--sr-ink)]">{count}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-[var(--ja-bg)] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[var(--sr-border)] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--ja-green-500)]"
+                      className="h-full bg-[var(--sr-ink)]"
                       style={{ width: `${Math.round((count / maxParent) * 100)}%` }}
                     />
                   </div>
@@ -121,25 +121,25 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ responses }) => {
         </div>
       </div>
 
-      <div className="ja-card p-5 space-y-4">
-        <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
-          Estrategias e instrumentos de planificación más vinculados (Bloque 2)
+      <div className="sr-card p-6 space-y-4">
+        <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
+          Estrategias e instrumentos más vinculados (Bloque 2)
         </h3>
         {stats.topStrategies.length === 0 ? (
-          <p className="text-xs text-[var(--ja-muted)]">Sin alineaciones registradas todavía.</p>
+          <p className="text-xs text-[var(--sr-ink-muted)]">Sin alineaciones registradas todavía.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {stats.topStrategies.map(([name, count]) => (
-              <div key={name} className="rounded-xl border border-[var(--ja-border)] p-3 space-y-1.5">
+              <div key={name} className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-3.5 space-y-2">
                 <div className="flex justify-between text-xs gap-2">
-                  <span className="font-semibold text-[var(--ja-ink)]">{name}</span>
-                  <span className="font-mono-code font-bold text-[var(--ja-green-900)] shrink-0">
+                  <span className="font-medium text-[var(--sr-ink-secondary)]">{name}</span>
+                  <span className="font-mono-code font-semibold text-[var(--ja-accent)] shrink-0 tabular-nums">
                     {count}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[var(--ja-bg)] overflow-hidden">
+                <div className="h-1 rounded-full bg-[var(--sr-border)] overflow-hidden">
                   <div
-                    className="h-full bg-[var(--ja-green-700)]"
+                    className="h-full bg-[var(--ja-accent)]"
                     style={{ width: `${Math.round((count / maxStrat) * 100)}%` }}
                   />
                 </div>
@@ -229,128 +229,124 @@ export const TeamAndLinksTab: React.FC<TeamAndLinksTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Enlaces de acceso */}
-      <div className="ja-card p-5 space-y-4">
-        <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
-          Enlaces de acceso directo (Consejerías vs Administradores)
+      <div className="sr-card p-6 space-y-4">
+        <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
+          Enlaces de acceso directo
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-xl border border-[var(--ja-border)] p-4 flex items-center justify-between gap-3 bg-[var(--ja-surface-alt)]">
+          <div className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[var(--ja-green-900)]">Enlace público para Consejerías</div>
-              <div className="font-mono-code text-xs text-[var(--ja-muted)] truncate">{origin}/</div>
+              <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                Consulta pública
+              </div>
+              <div className="font-mono-code text-xs text-[var(--sr-ink-secondary)] truncate mt-0.5">
+                {origin}/
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void copyLink('public')}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-border)] bg-white px-3 py-1.5 text-xs font-semibold shrink-0"
-            >
-              {copiedUrl === 'public' ? <Check size={14} /> : <Copy size={14} />}
+            <button type="button" onClick={() => void copyLink('public')} className="sr-btn-secondary py-1.5 text-xs shrink-0">
+              {copiedUrl === 'public' ? <Check size={13} /> : <Copy size={13} />}
               {copiedUrl === 'public' ? 'Copiado' : 'Copiar'}
             </button>
           </div>
-          <div className="rounded-xl border border-[var(--ja-border)] p-4 flex items-center justify-between gap-3 bg-[var(--ja-surface-alt)]">
+          <div className="rounded-[10px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[var(--ja-green-900)]">Enlace Estudio Admin (Jaime / DGFE)</div>
-              <div className="font-mono-code text-xs text-[var(--ja-muted)] truncate">{origin}/admin</div>
+              <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                Estudio Admin (Jaime / DGFE)
+              </div>
+              <div className="font-mono-code text-xs text-[var(--sr-ink-secondary)] truncate mt-0.5">
+                {origin}/admin
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void copyLink('admin')}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-border)] bg-white px-3 py-1.5 text-xs font-semibold shrink-0"
-            >
-              {copiedUrl === 'admin' ? <Check size={14} /> : <Copy size={14} />}
+            <button type="button" onClick={() => void copyLink('admin')} className="sr-btn-secondary py-1.5 text-xs shrink-0">
+              {copiedUrl === 'admin' ? <Check size={13} /> : <Copy size={13} />}
               {copiedUrl === 'admin' ? 'Copiado' : 'Copiar'}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Gestión de administradores */}
-      <div className="ja-card p-5 space-y-4">
+      <div className="sr-card p-6 space-y-5">
         <div>
-          <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
-            Administradores autorizados (sin necesidad de acceso a Antigravity)
+          <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
+            Administradores autorizados
           </h3>
-          <p className="text-xs text-[var(--ja-muted)]">
-            Cree cuentas nominales para Jaime, el equipo de PwC o técnicos de la DGFE para editar preguntas y
-            descargar resultados.
+          <p className="text-xs text-[var(--sr-ink-muted)] mt-0.5">
+            Cree cuentas nominales para Jaime, PwC o técnicos de la DGFE para editar preguntas y descargar resultados.
           </p>
         </div>
 
-        <form onSubmit={handleAddAdmin} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
-          <div className="md:col-span-3">
-            <label className="block text-xs font-semibold mb-1">Nombre completo</label>
+        <form onSubmit={handleAddAdmin} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-3 space-y-1">
+            <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">Nombre completo</label>
             <input
               type="text"
-              className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm"
+              className="sr-input"
               placeholder="Ej. Jaime Berasategui"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div className="md:col-span-3">
-            <label className="block text-xs font-semibold mb-1">Correo electrónico</label>
+          <div className="md:col-span-3 space-y-1">
+            <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">Correo electrónico</label>
             <input
               type="email"
-              className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm"
+              className="sr-input"
               placeholder="nombre@juntadeandalucia.es"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Rol</label>
+          <div className="md:col-span-2 space-y-1">
+            <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">Rol</label>
             <input
               type="text"
-              className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm"
+              className="sr-input"
               value={role}
               onChange={(e) => setRole(e.target.value)}
             />
           </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Clave personal</label>
+          <div className="md:col-span-2 space-y-1">
+            <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">Clave personal</label>
             <input
               type="password"
-              className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-sm"
+              className="sr-input"
               placeholder="Mín. 6 caracteres"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="md:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ja-green-700)] text-white px-3 py-2.5 text-xs font-semibold"
-          >
-            <UserPlus size={15} />
+          <button type="submit" disabled={saving} className="md:col-span-2 sr-btn-primary py-2.5">
+            <UserPlus size={14} weight="bold" />
             {saving ? 'Guardando...' : 'Dar acceso'}
           </button>
         </form>
 
-        {error && <p className="text-xs text-[var(--ja-red-700)]">{error}</p>}
+        {error && (
+          <p className="text-xs" style={{ color: 'var(--sr-red-ink)' }}>
+            {error}
+          </p>
+        )}
 
-        <div className="divide-y divide-[var(--ja-border)] border border-[var(--ja-border)] rounded-xl">
+        <div className="divide-y divide-[var(--sr-border)] border border-[var(--sr-border)] rounded-[10px] bg-[var(--sr-bg-surface)]">
           {admins.length === 0 ? (
-            <div className="p-4 text-xs text-[var(--ja-muted)]">
-              Aún no hay cuentas nominales guardadas (actualmente el acceso está habilitado mediante la clave maestra
-              compartida). Añada arriba a Jaime o al equipo de la DGFE.
+            <div className="p-4 text-xs text-[var(--sr-ink-muted)]">
+              Aún no hay cuentas nominales guardadas. Actualmente el acceso está habilitado mediante la clave maestra compartida.
             </div>
           ) : (
             admins.map((a) => (
-              <div key={a.id} className="p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
+              <div key={a.id} className="p-4 flex items-center justify-between gap-3 text-xs sm:text-sm">
                 <div>
-                  <div className="font-semibold text-[var(--ja-ink)]">
-                    {a.name} <span className="text-xs font-normal text-[var(--ja-muted)]">· {a.role}</span>
+                  <div className="font-medium text-[var(--sr-ink)]">
+                    {a.name} <span className="text-xs text-[var(--sr-ink-muted)]">· {a.role}</span>
                   </div>
-                  <div className="text-xs font-mono-code text-[var(--ja-muted)]">{a.email}</div>
+                  <div className="text-xs font-mono-code text-[var(--sr-ink-muted)]">{a.email}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleRemove(a.id)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--ja-red-700)] hover:bg-[var(--ja-red-50)]"
+                  className="inline-flex items-center gap-1 rounded-[7px] px-2.5 py-1.5 text-xs font-medium sr-badge-red"
                 >
-                  <Trash size={14} /> Revocar
+                  <Trash size={13} /> Revocar
                 </button>
               </div>
             ))
@@ -358,26 +354,21 @@ export const TeamAndLinksTab: React.FC<TeamAndLinksTabProps> = ({
         </div>
       </div>
 
-      {/* Respaldo JSON de configuración */}
-      <div className="ja-card p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="sr-card p-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
-            Copia de seguridad de estructura y preguntas (.json)
+          <h3 className="font-display font-semibold text-sm text-[var(--sr-ink)]">
+            Copia de seguridad de configuración (.json)
           </h3>
-          <p className="text-xs text-[var(--ja-muted)]">
-            Descargue toda la configuración del formulario o importe una copia previa (recuerde pulsar Publicar después).
+          <p className="text-xs text-[var(--sr-ink-muted)] mt-0.5">
+            Descargue o importe la estructura completa (recuerde pulsar Publicar después).
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={exportConfigJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ja-border)] bg-white px-3.5 py-2 text-xs font-semibold hover:bg-[var(--ja-bg)]"
-          >
-            <DownloadSimple size={15} /> Exportar JSON
+          <button type="button" onClick={exportConfigJson} className="sr-btn-secondary">
+            <DownloadSimple size={14} /> Exportar JSON
           </button>
-          <label className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ja-border)] bg-white px-3.5 py-2 text-xs font-semibold hover:bg-[var(--ja-bg)] cursor-pointer">
-            <UploadSimple size={15} /> Importar JSON
+          <label className="sr-btn-secondary cursor-pointer">
+            <UploadSimple size={14} /> Importar JSON
             <input
               type="file"
               accept="application/json"

@@ -1,55 +1,218 @@
 @import "tailwindcss";
 
-:root {
-  /* Paleta institucional Junta de Andalucía · DGFE */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Acento institucional Junta de Andalucía (quirúrgico sobre negro obsidiana) */
   --ja-green-950: #00381d;
   --ja-green-900: #00522b;
   --ja-green-700: #006837;
   --ja-green-600: #007932;
   --ja-green-500: #3d8e33;
-  --ja-green-200: #c3dfc8;
-  --ja-green-100: #e6f2e8;
-  --ja-green-50: #f3f8f4;
+  --ja-accent: #2dd47c;
+  --ja-accent-soft: rgba(45, 212, 124, 0.12);
+  --ja-accent-border: rgba(45, 212, 124, 0.34);
 
-  /* Estados y avisos */
-  --ja-amber-100: #fdf3d7;
-  --ja-amber-200: #f4d88c;
-  --ja-amber-700: #9a6700;
-  --ja-red-50: #fdf2f2;
-  --ja-red-700: #b42318;
-  --ja-blue-50: #eef5fc;
-  --ja-blue-700: #175cd3;
+  /* Superficies Obsidian — inspiradas en speedrun.a16z.com */
+  --sr-bg-base: #000000;
+  --sr-bg-band: #0b0b0b;
+  --sr-bg-card: #090909;
+  --sr-bg-surface: #121212;
+  --sr-bg-elevated: #171717;
+  --sr-bg-input: #141414;
+  --sr-bg-header: rgba(0, 0, 0, 0.88);
+  --sr-bg-modal: #0e0e0e;
 
-  /* Superficies y tipografía */
-  --ja-bg: #f7f9f7;
-  --ja-surface: #ffffff;
-  --ja-surface-alt: #fbfdfb;
-  --ja-ink: #152019;
-  --ja-muted: #4e5e54;
-  --ja-border: #d8e2db;
-  --ja-border-strong: #b6c8bc;
+  /* Textos */
+  --sr-ink: #ffffff;
+  --sr-ink-secondary: rgba(255, 255, 255, 0.72);
+  --sr-ink-muted: rgba(255, 255, 255, 0.50);
+  --sr-ink-inverted: #000000;
 
-  /* Tipografías self-hosted */
-  --font-display: 'Montserrat', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  /* Bordes hairline */
+  --sr-border: rgba(255, 255, 255, 0.12);
+  --sr-border-strong: rgba(255, 255, 255, 0.28);
+  --sr-border-input: rgba(255, 255, 255, 0.16);
+  --sr-border-focus: #ffffff;
+
+  /* Botones primarios (blanco puro sobre negro) */
+  --sr-btn-bg: #ffffff;
+  --sr-btn-bg-hover: #ebe9e5;
+  --sr-btn-ink: #000000;
+  --sr-btn-sec-bg: rgba(255, 255, 255, 0.06);
+  --sr-btn-sec-bg-hover: rgba(255, 255, 255, 0.12);
+  --sr-btn-sec-ink: #ffffff;
+
+  /* Chips de cristal prismático (tokens directos de speedrun.a16z.com) */
+  --sr-chip-fill:
+    linear-gradient(-75deg, transparent 14%, rgba(255, 255, 255, 0.04) 32%, rgba(255, 255, 255, 0.09) 47%, rgba(255, 255, 255, 0.04) 62%, transparent 80%),
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06));
+  --sr-chip-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 0 7px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  --sr-chip-hover-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 8px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --sr-chip-selected-fill:
+    linear-gradient(-75deg, transparent 10%, rgba(255, 255, 255, 0.38) 42%, transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 50%),
+    linear-gradient(rgba(236, 236, 238, 0.94), rgba(236, 236, 238, 0.94));
+  --sr-chip-selected-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+    inset 0 -10px 12px -10px rgba(0, 0, 0, 0.12),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 2px 6px -3px rgba(0, 0, 0, 0.55);
+  --sr-chip-ink: rgba(255, 255, 255, 0.86);
+  --sr-chip-selected-ink: #000000;
+
+  /* Estados semánticos sobrios */
+  --sr-amber-bg: rgba(245, 190, 79, 0.10);
+  --sr-amber-border: rgba(245, 190, 79, 0.28);
+  --sr-amber-ink: #f7cf75;
+  --sr-red-bg: rgba(254, 180, 159, 0.10);
+  --sr-red-border: rgba(254, 180, 159, 0.32);
+  --sr-red-ink: #feb49f;
+  --sr-blue-bg: rgba(130, 182, 255, 0.10);
+  --sr-blue-border: rgba(130, 182, 255, 0.28);
+  --sr-blue-ink: #9bc5ff;
+
+  /* Cubo de cristal */
+  --sr-cube-bg:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 35%, rgba(45, 212, 124, 0.08) 70%, rgba(255, 255, 255, 0.12) 100%);
+  --sr-cube-inner: #080908;
+  --sr-cube-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.2),
+    0 20px 50px -20px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.24);
+  --sr-hero-glow:
+    radial-gradient(ellipse 68% 58% at 50% 0%, rgba(45, 212, 124, 0.14) 0%, rgba(45, 212, 124, 0.03) 42%, transparent 72%),
+    radial-gradient(ellipse 46% 42% at 80% 18%, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
+
+  /* Tipografías */
+  --font-sans: 'Inter', Arial, system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', Arial, system-ui, -apple-system, sans-serif;
+  --font-condensed: 'Archivo Narrow', 'Inter', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion Speedrun */
+  --sr-ease: cubic-bezier(0.2, 0, 0, 1);
+  --sr-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --ja-accent: #006837;
+  --ja-accent-soft: rgba(0, 104, 55, 0.08);
+  --ja-accent-border: rgba(0, 104, 55, 0.28);
+
+  --sr-bg-base: #f6f6f4;
+  --sr-bg-band: #ecece8;
+  --sr-bg-card: #ffffff;
+  --sr-bg-surface: #ffffff;
+  --sr-bg-elevated: #f2f2ef;
+  --sr-bg-input: #ffffff;
+  --sr-bg-header: rgba(246, 246, 244, 0.90);
+  --sr-bg-modal: #ffffff;
+
+  --sr-ink: #0a0a0a;
+  --sr-ink-secondary: rgba(10, 10, 10, 0.72);
+  --sr-ink-muted: rgba(10, 10, 10, 0.50);
+  --sr-ink-inverted: #ffffff;
+
+  --sr-border: rgba(0, 0, 0, 0.10);
+  --sr-border-strong: rgba(0, 0, 0, 0.26);
+  --sr-border-input: rgba(0, 0, 0, 0.18);
+  --sr-border-focus: #0a0a0a;
+
+  --sr-btn-bg: #0a0a0a;
+  --sr-btn-bg-hover: #242424;
+  --sr-btn-ink: #ffffff;
+  --sr-btn-sec-bg: rgba(0, 0, 0, 0.04);
+  --sr-btn-sec-bg-hover: rgba(0, 0, 0, 0.09);
+  --sr-btn-sec-ink: #0a0a0a;
+
+  --sr-chip-fill:
+    linear-gradient(-75deg, transparent 14%, rgba(255, 255, 255, 0.65) 47%, transparent 80%),
+    linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04));
+  --sr-chip-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  --sr-chip-hover-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+  --sr-chip-selected-fill: linear-gradient(180deg, #1b1b1b, #0a0a0a);
+  --sr-chip-selected-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 2px 6px -2px rgba(0, 0, 0, 0.28);
+  --sr-chip-ink: rgba(10, 10, 10, 0.86);
+  --sr-chip-selected-ink: #ffffff;
+
+  --sr-amber-bg: #fdf3d7;
+  --sr-amber-border: #e5c675;
+  --sr-amber-ink: #7a5200;
+  --sr-red-bg: #fdf2f2;
+  --sr-red-border: #f2c0bc;
+  --sr-red-ink: #a42318;
+  --sr-blue-bg: #eef5fc;
+  --sr-blue-border: #bdd6f5;
+  --sr-blue-ink: #175cd3;
+
+  --sr-cube-bg:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(232, 236, 233, 0.85) 55%, rgba(0, 104, 55, 0.12) 100%);
+  --sr-cube-inner: #ffffff;
+  --sr-cube-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+    0 18px 40px -18px rgba(0, 0, 0, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.12);
+  --sr-hero-glow:
+    radial-gradient(ellipse 68% 58% at 50% 0%, rgba(0, 104, 55, 0.08) 0%, transparent 68%);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--ja-bg);
-    color: var(--ja-ink);
+    background-color: var(--sr-bg-base);
+    color: var(--sr-ink);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    letter-spacing: -0.015em;
+  }
+
+  body {
+    background-color: var(--sr-bg-base);
+    color: var(--sr-ink);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    transition: background-color 0.22s var(--sr-ease), color 0.22s var(--sr-ease);
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-condensed {
+    font-family: var(--font-condensed);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
   }
 
   .font-mono-code {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   button,
@@ -60,24 +223,244 @@
   button:disabled {
     cursor: not-allowed;
   }
+
+  ::selection {
+    background: var(--ja-accent);
+    color: #000000;
+  }
 }
 
-/* Utilidades institucionales */
-.ja-card {
-  background: var(--ja-surface);
-  border: 1px solid var(--ja-border);
+/* Superficies arquitectónicas Speedrun */
+.sr-card {
+  background-color: var(--sr-bg-card);
+  border: 1px solid var(--sr-border);
+  border-radius: 12px;
+  transition: border-color 0.18s var(--sr-ease), background-color 0.18s var(--sr-ease);
+}
+
+.sr-card-elevated {
+  background-color: var(--sr-bg-surface);
+  border: 1px solid var(--sr-border);
   border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0, 82, 43, 0.04);
 }
 
-.ja-band-header {
-  background: var(--ja-green-100);
-  border-left: 4px solid var(--ja-green-700);
-  color: var(--ja-green-900);
+.sr-band {
+  background-color: var(--sr-bg-band);
+  border-top: 1px solid var(--sr-border);
+  border-bottom: 1px solid var(--sr-border);
 }
 
-.ja-focus-ring:focus-visible {
-  outline: 2px solid var(--ja-green-700);
+.sr-hero-backdrop {
+  background-color: var(--sr-bg-base);
+  background-image: var(--sr-hero-glow);
+}
+
+/* Inputs y selects con alto contraste en dark & light */
+.sr-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--sr-border-input);
+  background-color: var(--sr-bg-input);
+  color: var(--sr-ink);
+  padding: 0.65rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  transition: border-color 0.15s var(--sr-ease), box-shadow 0.15s var(--sr-ease);
+}
+
+.sr-input::placeholder {
+  color: var(--sr-ink-muted);
+}
+
+.sr-input:hover:not(:disabled) {
+  border-color: var(--sr-border-strong);
+}
+
+.sr-input:focus {
+  outline: none;
+  border-color: var(--sr-border-focus);
+  box-shadow: 0 0 0 1px var(--sr-border-focus);
+}
+
+.sr-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select.sr-input option {
+  background-color: var(--sr-bg-surface);
+  color: var(--sr-ink);
+}
+
+/* Botones CTA Speedrun (condensados + elevación) */
+.sr-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--sr-btn-bg);
+  color: var(--sr-btn-ink);
+  font-family: var(--font-condensed);
+  font-weight: 600;
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid transparent;
+  transition: transform 0.18s var(--sr-ease), background-color 0.18s var(--sr-ease), opacity 0.18s var(--sr-ease);
+}
+
+.sr-btn-primary:hover:not(:disabled) {
+  background-color: var(--sr-btn-bg-hover);
+  transform: translateY(-1px);
+}
+
+.sr-btn-primary:active:not(:disabled) {
+  transform: translateY(0px) scale(0.985);
+}
+
+.sr-btn-primary:disabled {
+  opacity: 0.4;
+}
+
+/* Firma icónica de speedrun.a16z.com: padding asimétrico inferior-derecho */
+.sr-btn-primary-lg {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  background-color: var(--sr-btn-bg);
+  color: var(--sr-btn-ink);
+  font-family: var(--font-condensed);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  border-radius: 10px;
+  padding: 18px 14px 9px 36px;
+  min-height: 48px;
+  border: 1px solid transparent;
+  transition: transform 0.2s var(--sr-ease), background-color 0.2s var(--sr-ease), opacity 0.18s var(--sr-ease);
+}
+
+.sr-btn-primary-lg:hover:not(:disabled) {
+  background-color: var(--sr-btn-bg-hover);
+  transform: translateY(-2px);
+}
+
+.sr-btn-primary-lg:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.sr-btn-primary-lg:disabled {
+  opacity: 0.4;
+}
+
+.sr-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--sr-btn-sec-bg);
+  color: var(--sr-btn-sec-ink);
+  border: 1px solid var(--sr-border);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.48rem 0.9rem;
+  transition: background-color 0.16s var(--sr-ease), border-color 0.16s var(--sr-ease);
+}
+
+.sr-btn-secondary:hover:not(:disabled) {
+  background-color: var(--sr-btn-sec-bg-hover);
+  border-color: var(--sr-border-strong);
+}
+
+.sr-btn-secondary:disabled {
+  opacity: 0.4;
+}
+
+/* Chips prismáticos FAQ / Selectors de speedrun.a16z.com */
+.sr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-image: var(--sr-chip-fill);
+  box-shadow: var(--sr-chip-shadow);
+  color: var(--sr-chip-ink);
+  border-radius: 8px;
+  padding: 0.42rem 0.78rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 0;
+  transition: box-shadow 0.16s var(--sr-ease), transform 0.16s var(--sr-ease), color 0.16s var(--sr-ease);
+}
+
+.sr-chip:hover:not(:disabled) {
+  box-shadow: var(--sr-chip-hover-shadow);
+  color: var(--sr-ink);
+}
+
+.sr-chip-selected {
+  background-image: var(--sr-chip-selected-fill);
+  box-shadow: var(--sr-chip-selected-shadow);
+  color: var(--sr-chip-selected-ink);
+  font-weight: 600;
+}
+
+.sr-chip-selected:hover:not(:disabled) {
+  color: var(--sr-chip-selected-ink);
+  box-shadow: var(--sr-chip-selected-shadow);
+}
+
+/* Emblema cubo de cristal biselado (inspirado en el cubo SR) */
+.sr-cube-emblem {
+  position: relative;
+  border-radius: 15px;
+  padding: 4px;
+  background: var(--sr-cube-bg);
+  box-shadow: var(--sr-cube-shadow);
+}
+
+.sr-cube-emblem-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  background: var(--sr-cube-inner);
+  border: 1px solid var(--sr-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sr-badge-ok {
+  background-color: var(--ja-accent-soft);
+  border: 1px solid var(--ja-accent-border);
+  color: var(--ja-accent);
+}
+
+.sr-badge-amber {
+  background-color: var(--sr-amber-bg);
+  border: 1px solid var(--sr-amber-border);
+  color: var(--sr-amber-ink);
+}
+
+.sr-badge-red {
+  background-color: var(--sr-red-bg);
+  border: 1px solid var(--sr-red-border);
+  color: var(--sr-red-ink);
+}
+
+.sr-badge-blue {
+  background-color: var(--sr-blue-bg);
+  border: 1px solid var(--sr-blue-border);
+  color: var(--sr-blue-ink);
+}
+
+.sr-focus-ring:focus-visible {
+  outline: 2px solid var(--sr-border-focus);
   outline-offset: 2px;
 }
 

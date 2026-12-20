@@ -63,8 +63,9 @@ export const App: React.FC = () => {
 
   if (loadingConfig) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--ja-bg)]">
-        <div className="text-sm font-semibold text-[var(--ja-green-900)]">
+      <div className="min-h-dvh flex items-center justify-center bg-[var(--sr-bg-base)]">
+        <div className="flex items-center gap-3 text-sm font-medium text-[var(--sr-ink-secondary)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--ja-accent)] animate-pulse" />
           Cargando consulta DGFE 2028-2034...
         </div>
       </div>

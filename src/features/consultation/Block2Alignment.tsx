@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Compass,
   MagnifyingGlass,
   PlusCircle,
   Trash,
@@ -127,273 +126,253 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
   const fundAlignments = response.alignments.filter((a) => a.fund === activeFund);
 
   return (
-    <div className="space-y-6">
-      <section className="ja-card overflow-hidden">
-        <div className="ja-band-header px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Compass size={20} weight="bold" />
-            <h2 className="font-display font-bold text-base sm:text-lg">
-              Bloque 2. Alineación estratégica de las propuestas
+    <div className="space-y-8">
+      <section className="sr-card p-6 sm:p-8 space-y-7">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--sr-border)] pb-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-[11px] font-mono-code uppercase tracking-[0.08em] text-[var(--ja-accent)]">
+              Bloque 02 · Vinculación estratégica
+            </div>
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-[-0.035em] leading-[1.1] text-[var(--sr-ink)]">
+              Alineación estratégica de las propuestas
             </h2>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/80 text-[var(--ja-green-900)]">
+          <span className="text-xs font-mono-code px-2.5 py-1 rounded-[6px] sr-badge-ok shrink-0 tabular-nums">
             {response.alignments.length} OE alineados
           </span>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
-          <p className="text-sm text-[var(--ja-ink)] leading-relaxed">{config.block2.introText}</p>
+        <p className="text-sm sm:text-[15px] text-[var(--sr-ink-secondary)] leading-relaxed max-w-[70ch]">
+          {config.block2.introText}
+        </p>
 
-          {/* Selector de Fondo */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ja-border)] pb-4">
-            <div className="flex items-center gap-2">
-              {(['FEDER', 'FSE+'] as FundType[]).map((fund) => {
-                const count = response.alignments.filter((a) => a.fund === fund).length;
-                const active = activeFund === fund;
-                const inScope = availableFunds.includes(fund);
-                return (
-                  <button
-                    key={fund}
-                    type="button"
-                    onClick={() => setActiveFund(fund)}
-                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
-                      active
-                        ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-700)] text-white shadow-sm'
-                        : 'border-[var(--ja-border)] bg-white text-[var(--ja-ink)] hover:border-[var(--ja-green-500)]'
-                    }`}
-                  >
-                    <span>{fund}</span>
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded-full ${
-                        active ? 'bg-white/20 text-white' : 'bg-[var(--ja-green-100)] text-[var(--ja-green-900)]'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                    {!inScope && (
-                      <span className="text-[10px] opacity-80">(fuera de selección inicial)</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative w-full sm:w-72">
-              <MagnifyingGlass
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ja-muted)]"
-              />
-              <input
-                type="text"
-                className="w-full rounded-xl border border-[var(--ja-border)] bg-white pl-9 pr-3 py-2 text-xs sm:text-sm"
-                placeholder="Filtrar estrategias o planes..."
-                value={strategySearch}
-                onChange={(e) => setStrategySearch(e.target.value)}
-              />
-            </div>
+        {/* Selector de Fondo + buscador */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sr-border)] pb-5">
+          <div className="flex items-center gap-2">
+            {(['FEDER', 'FSE+'] as FundType[]).map((fund) => {
+              const count = response.alignments.filter((a) => a.fund === fund).length;
+              const active = activeFund === fund;
+              const inScope = availableFunds.includes(fund);
+              return (
+                <button
+                  key={fund}
+                  type="button"
+                  onClick={() => setActiveFund(fund)}
+                  className={`sr-chip px-4 py-2 font-mono-code font-semibold ${
+                    active ? 'sr-chip-selected' : ''
+                  }`}
+                >
+                  <span>{fund}</span>
+                  <span className="opacity-70 tabular-nums">({count})</span>
+                  {!inScope && <span className="text-[10px] opacity-65 font-sans">opcional</span>}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Paso A: Marcar Objetivos Específicos aplicables */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-display font-bold text-[var(--ja-ink)]">
-              1. Seleccione los Objetivos Específicos (OE) de {activeFund} vinculados a su Centro Directivo
-            </h3>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {parentGroups.map((grp) => (
+          <div className="relative w-full sm:w-80">
+            <MagnifyingGlass
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sr-ink-muted)]"
+            />
+            <input
+              type="text"
+              className="sr-input pl-9"
+              placeholder="Filtrar estrategias o planes..."
+              value={strategySearch}
+              onChange={(e) => setStrategySearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Paso 1: Objetivos Específicos */}
+        <div className="space-y-4">
+          <h3 className="font-display font-semibold text-base tracking-[-0.02em] text-[var(--sr-ink)]">
+            1. Seleccione los Objetivos Específicos de {activeFund}
+          </h3>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            {parentGroups.map((grp) => (
+              <div
+                key={grp.id}
+                className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-4 space-y-3"
+              >
+                <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
+                  {activeFund === 'FEDER' ? `OP ${grp.label}` : `Prioridad ${grp.label}`}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {grp.oes.map((oe) => {
+                    const oeLabel = `${oe.code}. ${oe.name}`;
+                    const selected = response.alignments.some((a) => a.oeId === oe.id);
+                    return (
+                      <button
+                        key={oe.id}
+                        type="button"
+                        onClick={() => toggleObjective(grp.id, grp.label, oe.id, oeLabel)}
+                        className={`sr-chip text-xs text-left ${selected ? 'sr-chip-selected' : ''}`}
+                      >
+                        {selected ? <Check size={13} weight="bold" /> : <PlusCircle size={13} />}
+                        <span>{oeLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Paso 2: Vinculación por OE */}
+        <div className="space-y-4 pt-2">
+          <h3 className="font-display font-semibold text-base tracking-[-0.02em] text-[var(--sr-ink)]">
+            2. Vincule cada OE seleccionado ({fundAlignments.length}) con estrategias e instrumentos
+          </h3>
+
+          {fundAlignments.length === 0 ? (
+            <div className="rounded-[12px] border border-dashed border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] p-8 text-center text-sm text-[var(--sr-ink-muted)]">
+              Marque uno o más Objetivos Específicos arriba para vincular estrategias europeas,
+              nacionales y regionales.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {fundAlignments.map((al) => (
                 <div
-                  key={grp.id}
-                  className="rounded-xl border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-3.5 space-y-2"
+                  key={al.id}
+                  className="rounded-[14px] border border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] overflow-hidden"
                 >
-                  <div className="text-xs font-bold uppercase tracking-wide text-[var(--ja-green-900)]">
-                    {activeFund === 'FEDER' ? `OP ${grp.label}` : `Prioridad ${grp.label}`}
+                  <div className="px-5 py-3.5 border-b border-[var(--sr-border)] flex items-center justify-between gap-3 bg-[var(--sr-bg-elevated)]">
+                    <div>
+                      <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                        {al.fund} · {al.parentLabel}
+                      </div>
+                      <div className="text-sm font-semibold text-[var(--sr-ink)] mt-0.5">{al.oeLabel}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateAlignments(response.alignments.filter((x) => x.id !== al.id))
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-xs font-medium transition sr-badge-red"
+                    >
+                      <Trash size={14} />
+                      Quitar
+                    </button>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {grp.oes.map((oe) => {
-                      const oeLabel = `${oe.code}. ${oe.name}`;
-                      const selected = response.alignments.some((a) => a.oeId === oe.id);
-                      return (
-                        <button
-                          key={oe.id}
-                          type="button"
-                          onClick={() => toggleObjective(grp.id, grp.label, oe.id, oeLabel)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs text-left transition ${
-                            selected
-                              ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-700)] text-white font-semibold'
-                              : 'border-[var(--ja-border)] bg-white text-[var(--ja-ink)] hover:border-[var(--ja-green-500)]'
-                          }`}
-                        >
-                          {selected ? <Check size={13} weight="bold" /> : <PlusCircle size={13} />}
-                          <span>{oeLabel}</span>
-                        </button>
-                      );
-                    })}
+
+                  <div className="p-5 space-y-5">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                      {(
+                        [
+                          {
+                            key: 'euStrategies',
+                            title: 'Comisión Europea',
+                            items: strategiesByLevel.eu,
+                          },
+                          {
+                            key: 'nationalInstruments',
+                            title: 'Planificación Nacional',
+                            items: strategiesByLevel.national,
+                          },
+                          {
+                            key: 'regionalInstruments',
+                            title: 'Planificación Regional',
+                            items: strategiesByLevel.regional,
+                          },
+                        ] as const
+                      ).map((col) => (
+                        <div key={col.key} className="space-y-2.5">
+                          <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
+                            {col.title}
+                          </div>
+                          <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto pr-1">
+                            {col.items.map((st) => {
+                              const checked = al[col.key].includes(st.name);
+                              return (
+                                <button
+                                  key={st.id}
+                                  type="button"
+                                  onClick={() => toggleStrategyTag(al.id, col.key, st.name)}
+                                  className={`flex items-start gap-2.5 rounded-[8px] border px-3 py-2 text-left text-xs transition ${
+                                    checked
+                                      ? 'border-[var(--sr-ink)] bg-[var(--sr-btn-sec-bg-hover)] text-[var(--sr-ink)] font-medium'
+                                      : 'border-[var(--sr-border)] bg-[var(--sr-bg-input)] text-[var(--sr-ink-secondary)] hover:border-[var(--sr-border-strong)] hover:text-[var(--sr-ink)]'
+                                  }`}
+                                >
+                                  <span
+                                    className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border shrink-0 ${
+                                      checked
+                                        ? 'bg-[var(--sr-btn-bg)] border-[var(--sr-btn-bg)] text-[var(--sr-btn-ink)]'
+                                        : 'border-[var(--sr-border-input)] bg-transparent'
+                                    }`}
+                                  >
+                                    {checked && <Check size={10} weight="bold" />}
+                                  </span>
+                                  <span className="leading-snug">{st.name}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-4 border-t border-[var(--sr-border)]">
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
+                          Otros instrumentos o estrategias no listados
+                        </label>
+                        <input
+                          type="text"
+                          className="sr-input text-xs sm:text-sm"
+                          placeholder="Especifique otros planes vigentes o en desarrollo..."
+                          value={al.otherInstruments || ''}
+                          onChange={(e) =>
+                            updateAlignmentText(al.id, 'otherInstruments', e.target.value)
+                          }
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
+                          Notas sobre la vinculación estratégica
+                        </label>
+                        <input
+                          type="text"
+                          className="sr-input text-xs sm:text-sm"
+                          placeholder="Breve explicación de la contribución al marco estratégico..."
+                          value={al.notes || ''}
+                          onChange={(e) => updateAlignmentText(al.id, 'notes', e.target.value)}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Paso B: Tarjetas de vinculación por OE seleccionado */}
-          <div className="space-y-4 pt-2">
-            <h3 className="text-sm font-display font-bold text-[var(--ja-ink)]">
-              2. Vincule cada OE seleccionado ({fundAlignments.length}) con estrategias e instrumentos de planificación
-            </h3>
-
-            {fundAlignments.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--ja-border-strong)] bg-[var(--ja-bg)] p-6 text-center text-sm text-[var(--ja-muted)]">
-                Marque uno o más Objetivos Específicos arriba para indicar su alineación con estrategias europeas,
-                nacionales y regionales.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {fundAlignments.map((al) => (
-                  <div
-                    key={al.id}
-                    className="rounded-2xl border border-[var(--ja-green-200)] bg-white shadow-xs overflow-hidden"
-                  >
-                    <div className="bg-[var(--ja-green-50)] px-4 py-3 border-b border-[var(--ja-green-200)] flex items-center justify-between gap-3">
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ja-green-700)]">
-                          {al.fund} · {al.parentLabel}
-                        </div>
-                        <div className="text-sm font-bold text-[var(--ja-ink)]">{al.oeLabel}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateAlignments(response.alignments.filter((x) => x.id !== al.id))
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--ja-red-700)] hover:bg-[var(--ja-red-50)] transition"
-                      >
-                        <Trash size={14} />
-                        Quitar OE
-                      </button>
-                    </div>
-
-                    <div className="p-4 sm:p-5 space-y-4">
-                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        {(
-                          [
-                            {
-                              key: 'euStrategies',
-                              title: 'Estrategias Comisión Europea',
-                              items: strategiesByLevel.eu,
-                            },
-                            {
-                              key: 'nationalInstruments',
-                              title: 'Planificación Nacional',
-                              items: strategiesByLevel.national,
-                            },
-                            {
-                              key: 'regionalInstruments',
-                              title: 'Planificación Regional (Andalucía)',
-                              items: strategiesByLevel.regional,
-                            },
-                          ] as const
-                        ).map((col) => (
-                          <div key={col.key} className="space-y-2">
-                            <div className="text-xs font-bold text-[var(--ja-green-900)] uppercase tracking-wide">
-                              {col.title}
-                            </div>
-                            <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
-                              {col.items.map((st) => {
-                                const checked = al[col.key].includes(st.name);
-                                return (
-                                  <button
-                                    key={st.id}
-                                    type="button"
-                                    onClick={() => toggleStrategyTag(al.id, col.key, st.name)}
-                                    className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
-                                      checked
-                                        ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-green-900)] font-semibold'
-                                        : 'border-[var(--ja-border)] bg-white hover:border-[var(--ja-green-500)] text-[var(--ja-ink)]'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded border shrink-0 ${
-                                        checked
-                                          ? 'bg-[var(--ja-green-700)] border-[var(--ja-green-700)] text-white'
-                                          : 'border-[var(--ja-border-strong)] bg-white'
-                                      }`}
-                                    >
-                                      {checked && <Check size={11} weight="bold" />}
-                                    </span>
-                                    <span>{st.name}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[var(--ja-border)]">
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--ja-ink)] mb-1">
-                            Otros instrumentos o estrategias no listados
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-xs sm:text-sm"
-                            placeholder="Especifique otros planes vigentes o en desarrollo..."
-                            value={al.otherInstruments || ''}
-                            onChange={(e) =>
-                              updateAlignmentText(al.id, 'otherInstruments', e.target.value)
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--ja-ink)] mb-1">
-                            Notas sobre la vinculación estratégica
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full rounded-xl border border-[var(--ja-border)] px-3 py-2 text-xs sm:text-sm"
-                            placeholder="Breve explicación de la contribución al marco estratégico..."
-                            value={al.notes || ''}
-                            onChange={(e) => updateAlignmentText(al.id, 'notes', e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {block2Fields.length > 0 && (
-            <div className="pt-4 border-t border-[var(--ja-border)] space-y-4">
-              {block2Fields.map((field) => (
-                <DynamicFieldRenderer
-                  key={field.id}
-                  field={field}
-                  value={response.block2Answers[field.id]}
-                  onChange={(val) => onUpdateBlock2Answer(field.id, val)}
-                  showError={showValidationErrors && isFieldMissing(field, response.block2Answers[field.id])}
-                />
-              ))}
-            </div>
           )}
+        </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <button
-              type="button"
-              onClick={onPrev}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] text-[var(--ja-ink)] font-semibold px-4 py-2.5 text-sm transition"
-            >
-              <ArrowLeft size={16} />
-              Anterior: Bloque 1
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--ja-green-700)] hover:bg-[var(--ja-green-900)] text-white font-semibold px-5 py-2.5 text-sm transition shadow-sm"
-            >
-              Continuar al Bloque 3: Revisión y propuestas
-              <ArrowRight size={17} weight="bold" />
-            </button>
+        {block2Fields.length > 0 && (
+          <div className="pt-5 border-t border-[var(--sr-border)] space-y-5">
+            {block2Fields.map((field) => (
+              <DynamicFieldRenderer
+                key={field.id}
+                field={field}
+                value={response.block2Answers[field.id]}
+                onChange={(val) => onUpdateBlock2Answer(field.id, val)}
+                showError={showValidationErrors && isFieldMissing(field, response.block2Answers[field.id])}
+              />
+            ))}
           </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          <button type="button" onClick={onPrev} className="sr-btn-secondary">
+            <ArrowLeft size={15} />
+            Anterior: Bloque 1
+          </button>
+          <button type="button" onClick={onNext} className="sr-btn-primary-lg">
+            <span>Continuar al Bloque 3</span>
+            <ArrowRight size={17} weight="bold" />
+          </button>
         </div>
       </section>
     </div>

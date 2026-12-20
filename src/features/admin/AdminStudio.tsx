@@ -9,12 +9,15 @@ import {
   CloudArrowUp,
   Eye,
   ListChecks,
+  Moon,
   SignOut,
   Sliders,
+  Sun,
   Users,
   X,
 } from '@phosphor-icons/react';
 import { JuntaLogo } from '../../components/JuntaLogo';
+import { useTheme } from '../../components/ThemeContext';
 import type {
   AdminUserPublic,
   ConfigHistorySummary,
@@ -56,6 +59,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
   onExitAdmin,
   onLoggedOut,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const [tab, setTab] = useState<StudioTab>('builder');
   const [draftConfig, setDraftConfig] = useState<FormConfig>(activeConfig);
   const [changeNote, setChangeNote] = useState('');
@@ -108,7 +112,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
       setDraftConfig(saved);
       setHasUnsavedChanges(false);
       setChangeNote('');
-      setPublishFeedback(`Publicado correctamente (v${saved.version})`);
+      setPublishFeedback(`Publicado v${saved.version}`);
     } catch (err) {
       setPublishFeedback(err instanceof Error ? err.message : 'Error al publicar cambios.');
     } finally {
@@ -133,7 +137,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
     setDraftConfig(restored);
     setHistoryOpen(false);
     setHasUnsavedChanges(false);
-    setPublishFeedback(`Versión restaurada (v${restored.version})`);
+    setPublishFeedback(`Restaurado v${restored.version}`);
   };
 
   const handleLogout = async () => {
@@ -142,48 +146,43 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--ja-bg)] flex flex-col">
-      {/* Topbar del Estudio Admin */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[var(--ja-border)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <JuntaLogo subtitle="Estudio Admin No-Code · DGFE" />
-            <span className="hidden lg:inline-flex items-center gap-1 rounded-full bg-[var(--ja-green-100)] text-[var(--ja-green-900)] px-2.5 py-0.5 text-xs font-bold">
+    <div className="min-h-dvh bg-[var(--sr-bg-base)] text-[var(--sr-ink)] flex flex-col">
+      {/* Topbar Obsidian del Estudio Admin */}
+      <header
+        className="sticky top-0 z-30 border-b border-[var(--sr-border)] backdrop-blur-md"
+        style={{ backgroundColor: 'var(--sr-bg-header)' }}
+      >
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <JuntaLogo subtitle="Estudio Admin No-Code" />
+            <span className="hidden lg:inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-mono-code sr-badge-ok">
               v{activeConfig.version} · {user.name}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {publishFeedback && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ja-green-900)] bg-[var(--ja-green-50)] border border-[var(--ja-green-200)] rounded-lg px-2.5 py-1.5">
-                <CheckCircle size={14} weight="fill" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono-code rounded-[6px] px-2.5 py-1 sr-badge-ok">
+                <CheckCircle size={13} weight="fill" />
                 {publishFeedback}
               </span>
             )}
 
-            <button
-              type="button"
-              onClick={() => setPreviewOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] px-3 py-1.5 text-xs font-semibold"
-            >
-              <Eye size={15} />
-              Vista previa en vivo
+            <button type="button" onClick={() => setPreviewOpen(true)} className="sr-btn-secondary py-1.5 text-xs">
+              <Eye size={14} />
+              <span className="hidden sm:inline">Vista previa</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => void openHistory()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ja-border)] bg-white hover:bg-[var(--ja-bg)] px-3 py-1.5 text-xs font-semibold"
-            >
-              <ClockCounterClockwise size={15} />
-              Historial
+            <button type="button" onClick={() => void openHistory()} className="sr-btn-secondary py-1.5 text-xs">
+              <ClockCounterClockwise size={14} />
+              <span className="hidden sm:inline">Historial</span>
             </button>
 
             {hasUnsavedChanges && (
               <input
                 type="text"
-                className="rounded-lg border border-[var(--ja-border)] px-2.5 py-1.5 text-xs w-44 hidden xl:block"
-                placeholder="Nota breve del cambio..."
+                className="sr-input w-44 py-1.5 text-xs hidden xl:block"
+                placeholder="Nota del cambio..."
                 value={changeNote}
                 onChange={(e) => setChangeNote(e.target.value)}
               />
@@ -193,52 +192,51 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
               type="button"
               disabled={publishing || !hasUnsavedChanges}
               onClick={() => void handlePublish()}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                hasUnsavedChanges
-                  ? 'bg-[var(--ja-green-700)] hover:bg-[var(--ja-green-900)] text-white shadow-sm'
-                  : 'bg-[var(--ja-bg)] text-[var(--ja-muted)] border border-[var(--ja-border)]'
-              }`}
+              className="sr-btn-primary"
             >
-              <CloudArrowUp size={15} weight="bold" />
-              {publishing
-                ? 'Publicando...'
-                : hasUnsavedChanges
-                  ? 'Publicar cambios'
-                  : 'Sin cambios pendientes'}
+              <CloudArrowUp size={14} weight="bold" />
+              {publishing ? 'Publicando...' : hasUnsavedChanges ? 'Publicar' : 'Al día'}
+            </button>
+
+            <button type="button" onClick={onExitAdmin} className="sr-btn-secondary py-1.5 text-xs">
+              <ArrowLeft size={13} />
+              <span className="hidden sm:inline">Consulta</span>
             </button>
 
             <button
               type="button"
-              onClick={onExitAdmin}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--ja-bg)]"
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--sr-ink-secondary)] hover:text-[var(--sr-ink)] hover:bg-[var(--sr-btn-sec-bg-hover)] transition"
+              title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             >
-              <ArrowLeft size={14} /> Ver consulta
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
             <button
               type="button"
               onClick={() => void handleLogout()}
               title="Cerrar sesión Admin"
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--ja-red-700)] hover:bg-[var(--ja-red-50)]"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] transition sr-badge-red"
             >
               <SignOut size={15} />
             </button>
           </div>
         </div>
 
-        {/* Subbarra de pestañas del Estudio */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-[var(--ja-border)]/70">
+        {/* Pestañas */}
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-8 flex items-center gap-1 overflow-x-auto border-t border-[var(--sr-border)]">
           {(
             [
-              { key: 'builder', label: 'Editor de Formulario', icon: <Sliders size={15} /> },
-              { key: 'catalogs', label: 'Catálogos y Contenidos', icon: <Books size={15} /> },
+              { key: 'builder', label: 'Editor de Formulario', icon: <Sliders size={14} /> },
+              { key: 'catalogs', label: 'Catálogos y Contenidos', icon: <Books size={14} /> },
               {
                 key: 'responses',
-                label: `Respuestas y Dataset (${responses.length})`,
-                icon: <ListChecks size={15} />,
+                label: `Respuestas (${responses.length})`,
+                icon: <ListChecks size={14} />,
               },
-              { key: 'analytics', label: 'Análisis y Síntesis', icon: <ChartBar size={15} /> },
-              { key: 'team', label: 'Equipo Admin y Enlaces', icon: <Users size={15} /> },
+              { key: 'analytics', label: 'Análisis y Síntesis', icon: <ChartBar size={14} /> },
+              { key: 'team', label: 'Equipo y Enlaces', icon: <Users size={14} /> },
             ] as const
           ).map((item) => {
             const active = tab === item.key;
@@ -247,10 +245,10 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`inline-flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap ${
+                className={`inline-flex items-center gap-2 px-4 py-3 text-[13px] font-medium border-b-2 transition whitespace-nowrap ${
                   active
-                    ? 'border-[var(--ja-green-700)] text-[var(--ja-green-900)]'
-                    : 'border-transparent text-[var(--ja-muted)] hover:text-[var(--ja-ink)]'
+                    ? 'border-[var(--sr-ink)] text-[var(--sr-ink)]'
+                    : 'border-transparent text-[var(--sr-ink-muted)] hover:text-[var(--sr-ink)]'
                 }`}
               >
                 {item.icon}
@@ -261,7 +259,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-8 py-7 sm:py-9">
         {tab === 'builder' && (
           <FormBuilderTab draftConfig={draftConfig} onChangeConfig={handleDraftChange} />
         )}
@@ -287,22 +285,18 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
         )}
       </main>
 
-      {/* Modal Vista previa en vivo del borrador de configuración */}
+      {/* Modal Vista previa en vivo */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 bg-black/55 flex flex-col">
-          <div className="bg-[#152019] text-white px-4 sm:px-6 py-3 flex items-center justify-between">
-            <div className="text-xs sm:text-sm font-semibold">
-              Vista previa en vivo de tus cambios (aún {hasUnsavedChanges ? 'sin publicar' : 'publicados'})
+        <div className="fixed inset-0 z-50 bg-black/80 flex flex-col">
+          <div className="bg-[var(--sr-bg-elevated)] border-b border-[var(--sr-border)] text-[var(--sr-ink)] px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div className="text-xs sm:text-sm font-medium">
+              Vista previa en vivo ({hasUnsavedChanges ? 'cambios sin publicar' : 'versión publicada'})
             </div>
-            <button
-              type="button"
-              onClick={() => setPreviewOpen(false)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-semibold"
-            >
-              <X size={15} /> Cerrar vista previa
+            <button type="button" onClick={() => setPreviewOpen(false)} className="sr-btn-primary">
+              <X size={14} weight="bold" /> Cerrar vista previa
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto bg-[var(--ja-bg)]">
+          <div className="flex-1 overflow-y-auto bg-[var(--sr-bg-base)]">
             <ConsultationShell
               config={draftConfig}
               onOpenAdmin={() => setPreviewOpen(false)}
@@ -314,51 +308,53 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
 
       {/* Drawer Historial de versiones */}
       {historyOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex justify-end">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl border-l border-[var(--ja-border)]">
-            <div className="px-5 py-4 border-b border-[var(--ja-border)] flex items-center justify-between">
-              <h3 className="font-display font-bold text-base text-[var(--ja-ink)]">
-                Historial de versiones publicadas
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex justify-end">
+          <div
+            className="w-full max-w-md h-full flex flex-col border-l border-[var(--sr-border-strong)]"
+            style={{ backgroundColor: 'var(--sr-bg-modal)' }}
+          >
+            <div className="px-5 py-4 border-b border-[var(--sr-border)] flex items-center justify-between">
+              <h3 className="font-display font-semibold text-base tracking-[-0.02em]">
+                Historial de versiones
               </h3>
               <button
                 type="button"
                 onClick={() => setHistoryOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--ja-bg)]"
+                className="p-1.5 rounded-lg text-[var(--sr-ink-muted)] hover:text-[var(--sr-ink)] hover:bg-[var(--sr-btn-sec-bg-hover)]"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {loadingHistory ? (
-                <p className="text-xs text-[var(--ja-muted)]">Cargando historial...</p>
+                <p className="text-xs text-[var(--sr-ink-muted)]">Cargando historial...</p>
               ) : historyList.length === 0 ? (
-                <p className="text-xs text-[var(--ja-muted)]">
-                  Aún no hay versiones anteriores archivadas. Se guardarán automáticamente cada vez que publiques un
-                  cambio.
+                <p className="text-xs text-[var(--sr-ink-muted)] leading-relaxed">
+                  Aún no hay versiones anteriores archivadas. Se guardarán automáticamente cada vez que publique un cambio.
                 </p>
               ) : (
                 historyList.map((item) => (
                   <div
                     key={item.pathname}
-                    className="rounded-xl border border-[var(--ja-border)] p-3.5 space-y-2 bg-[var(--ja-surface-alt)]"
+                    className="rounded-[12px] border border-[var(--sr-border)] p-4 space-y-2.5 bg-[var(--sr-bg-surface)]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-code text-xs font-bold text-[var(--ja-green-900)]">
+                      <span className="font-mono-code text-xs font-semibold text-[var(--ja-accent)]">
                         Versión v{item.version}
                       </span>
-                      <span className="text-[11px] text-[var(--ja-muted)]">
+                      <span className="text-[11px] text-[var(--sr-ink-muted)] tabular-nums">
                         {formatDateEs(item.updatedAt)}
                       </span>
                     </div>
-                    <div className="text-xs text-[var(--ja-ink)]">{item.changeNote || 'Sin nota'}</div>
-                    <div className="flex items-center justify-between text-[11px] text-[var(--ja-muted)]">
+                    <div className="text-xs text-[var(--sr-ink)]">{item.changeNote || 'Sin nota'}</div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--sr-ink-muted)]">
                       <span>Por: {item.updatedBy}</span>
                       <button
                         type="button"
                         onClick={() => void handleRestore(item.pathname)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--ja-green-700)] text-[var(--ja-green-900)] bg-white px-2.5 py-1 font-semibold hover:bg-[var(--ja-green-50)]"
+                        className="sr-btn-secondary py-1 px-2.5 text-xs"
                       >
-                        <ArrowCounterClockwise size={13} /> Restaurar
+                        <ArrowCounterClockwise size={12} /> Restaurar
                       </button>
                     </div>
                   </div>
