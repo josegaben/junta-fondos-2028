@@ -2,11 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle,
   Copy,
   PencilSimple,
   Plus,
-  Sparkle,
   Trash,
   X,
 } from '@phosphor-icons/react';
@@ -34,13 +32,13 @@ interface Block3ActionsProps {
   onNext: () => void;
 }
 
-const DECISION_ORDER: ActionDecision[] = ['eliminar', 'mantener', 'modificar', 'nueva'];
+const DECISION_ORDER: ActionDecision[] = ['mantener', 'modificar', 'nueva', 'eliminar'];
 
 const DECISION_BADGES: Record<ActionDecision, string> = {
-  eliminar: 'sr-badge-red',
-  mantener: 'sr-badge-blue',
-  modificar: 'sr-badge-amber',
-  nueva: 'sr-badge-ok',
+  eliminar: 'ja-badge-red',
+  mantener: 'ja-badge-blue',
+  modificar: 'ja-badge-amber',
+  nueva: 'ja-badge-green',
 };
 
 export const Block3Actions: React.FC<Block3ActionsProps> = ({
@@ -125,23 +123,6 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
     [config, decision],
   );
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (['1', '2', '3', '4'].includes(e.key)) {
-        const nextDecision = DECISION_ORDER[Number(e.key) - 1];
-        if (nextDecision) {
-          setDecision(nextDecision);
-          if (nextDecision === 'nueva') setTaId('');
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   const resetComposer = () => {
     setEditingId(null);
     setFieldValues({});
@@ -193,7 +174,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
     setDecision(item.decision);
     setFieldValues({ ...item.fieldValues });
     setFormErrors(false);
-    window.scrollTo({ top: 180, behavior: 'smooth' });
+    window.scrollTo({ top: 140, behavior: 'smooth' });
   };
 
   const handleDuplicate = (item: ActionProposalEntry) => {
@@ -214,47 +195,45 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
   }, [response.actions, filterFund, filterDecision]);
 
   return (
-    <div className="space-y-8">
-      <section className="sr-card p-6 sm:p-8 space-y-7">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--sr-border)] pb-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="text-[11px] font-mono-code uppercase tracking-[0.08em] text-[var(--ja-accent)]">
-              Bloque 03 · Anexo II (2021-2027)
-            </div>
-            <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-[-0.035em] leading-[1.1] text-[var(--sr-ink)]">
-              Revisión y propuesta de actuaciones 2028-2034
-            </h2>
-          </div>
-          <span className="text-xs font-mono-code px-2.5 py-1 rounded-[6px] sr-badge-ok shrink-0 tabular-nums">
-            {response.actions.length} actuaciones
-          </span>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--ja-border)]">
+        <div className="space-y-1 max-w-3xl">
+          <h1 className="font-display font-bold text-2xl sm:text-[26px] text-[var(--ja-ink)]">
+            3. Revisión y propuesta de actuaciones 2028-2034
+          </h1>
+          <p className="text-[15px] text-[var(--ja-secondary)] leading-relaxed">
+            Para cada actuación de su competencia en 2021-2027 (Anexo II), indique si propone mantenerla,
+            modificarla, eliminarla o incorporar una nueva línea para 2028-2034.
+          </p>
         </div>
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-[5px] ja-badge-green shrink-0 tabular-nums">
+          {response.actions.length} actuaciones añadidas
+        </span>
+      </div>
 
-        <p className="text-sm sm:text-[15px] text-[var(--sr-ink-secondary)] leading-relaxed max-w-[70ch]">
-          {config.block3.introText}
-        </p>
-
+      {/* Formulario guiado A -> B -> C */}
+      <section className="ja-panel p-6 sm:p-7 space-y-6">
         {editingId && (
-          <div className="rounded-[10px] px-4 py-3 flex items-center justify-between sr-badge-amber">
-            <span className="text-xs sm:text-sm font-medium">
-              Editando actuación existente. Al guardar se actualizará en el listado inferior.
+          <div className="rounded-[8px] px-4 py-3 flex items-center justify-between ja-badge-amber">
+            <span className="text-sm font-medium">
+              Está editando una actuación ya guardada. Pulse <strong>Guardar cambios</strong> para actualizarla.
             </span>
             <button
               type="button"
               onClick={resetComposer}
-              className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
             >
               <X size={14} /> Cancelar
             </button>
           </div>
         )}
 
-        {/* Paso 1: Cascada jerárquica */}
-        <div className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-5 space-y-4">
+        {/* A: Selección jerárquica */}
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
-              Paso 01 · Estructura del programa 2021-2027
-            </div>
+            <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+              A. Elija el programa y la línea de actuación (Anexo II)
+            </h2>
             <div className="flex items-center gap-2">
               {(['FEDER', 'FSE+'] as FundType[]).map((f) => (
                 <button
@@ -266,8 +245,10 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                     setOeId('');
                     setTaId('');
                   }}
-                  className={`sr-chip font-mono-code font-semibold px-3 py-1 text-xs ${
-                    fund === f ? 'sr-chip-selected' : ''
+                  className={`rounded-[6px] border px-3.5 py-1.5 text-sm font-semibold transition ${
+                    fund === f
+                      ? 'bg-[var(--ja-green-700)] text-white border-[var(--ja-green-700)]'
+                      : 'bg-white text-[var(--ja-secondary)] border-[var(--ja-border-input)] hover:border-[var(--ja-green-700)]'
                   }`}
                 >
                   {f}
@@ -277,12 +258,12 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
+            <div className="space-y-1">
+              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
                 {fund === 'FEDER' ? 'Objetivo Político (OP)' : 'Prioridad FSE+'}
               </label>
               <select
-                className="sr-input text-xs sm:text-sm"
+                className="ja-input text-sm"
                 value={selectedParent?.id || ''}
                 onChange={(e) => {
                   setParentId(e.target.value);
@@ -298,12 +279,12 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
+            <div className="space-y-1">
+              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
                 Objetivo Específico (OE)
               </label>
               <select
-                className="sr-input text-xs sm:text-sm"
+                className="ja-input text-sm"
                 value={selectedOe?.id || ''}
                 onChange={(e) => {
                   setOeId(e.target.value);
@@ -318,17 +299,17 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
+            <div className="space-y-1">
+              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
                 Tipo de Actuación (TA)
               </label>
               {decision === 'nueva' ? (
-                <div className="rounded-[10px] px-3.5 py-2.5 text-xs font-medium sr-badge-ok">
-                  Nueva actuación vinculada directamente al OE {selectedOe?.code}
+                <div className="rounded-[6px] px-3 py-2.5 text-[13px] font-semibold ja-badge-green">
+                  Nueva actuación en OE {selectedOe?.code}
                 </div>
               ) : (
                 <select
-                  className="sr-input text-xs sm:text-sm"
+                  className="ja-input text-sm"
                   value={selectedTa?.id || ''}
                   onChange={(e) => setTaId(e.target.value)}
                 >
@@ -343,19 +324,13 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
           </div>
         </div>
 
-        {/* Paso 2: Decisión 01-04 */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
-              Paso 02 · Propuesta para el periodo 2028-2034
-            </div>
-            <span className="text-[11px] font-mono-code text-[var(--sr-ink-muted)] hidden sm:inline">
-              Atajo de teclado: 1 · 2 · 3 · 4
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {DECISION_ORDER.map((decKey, idx) => {
+        {/* B: Qué propone */}
+        <div className="pt-4 border-t border-[var(--ja-border)] space-y-3">
+          <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+            B. ¿Qué propone hacer para el periodo 2028-2034?
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {DECISION_ORDER.map((decKey) => {
               const info = config.block3.decisionDescriptions[decKey];
               const selected = decision === decKey;
               return (
@@ -367,31 +342,26 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                     setFormErrors(false);
                     if (decKey === 'nueva') setTaId('');
                   }}
-                  className={`rounded-[12px] border p-4 text-left transition flex flex-col justify-between gap-4 ${
+                  className={`rounded-[8px] border p-3.5 text-left transition flex items-start gap-2.5 ${
                     selected
-                      ? 'bg-[var(--sr-btn-bg)] text-[var(--sr-btn-ink)] border-[var(--sr-btn-bg)]'
-                      : 'bg-[var(--sr-bg-surface)] text-[var(--sr-ink)] border-[var(--sr-border)] hover:border-[var(--sr-border-strong)]'
+                      ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)]'
+                      : 'border-[var(--ja-border)] bg-white hover:border-[var(--ja-border-strong)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-[5px] border ${
-                        selected
-                          ? 'border-current/25 opacity-80'
-                          : 'border-[var(--sr-border)] text-[var(--sr-ink-muted)]'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-                    {selected && <CheckCircle size={17} weight="fill" />}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold tracking-[-0.015em]">{info.label}</div>
-                    <p
-                      className={`text-xs mt-1 leading-snug ${
-                        selected ? 'opacity-75' : 'text-[var(--sr-ink-muted)]'
-                      }`}
-                    >
+                  <span
+                    className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border shrink-0 ${
+                      selected
+                        ? 'border-[var(--ja-green-700)] bg-white'
+                        : 'border-[#9aa8a0] bg-white'
+                    }`}
+                  >
+                    {selected && <span className="h-2 w-2 rounded-full bg-[var(--ja-green-700)]" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-bold text-[var(--ja-ink)] leading-snug">
+                      {info.label}
+                    </div>
+                    <p className="text-[12.5px] text-[var(--ja-muted)] mt-1 leading-snug">
                       {info.description}
                     </p>
                   </div>
@@ -401,19 +371,23 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
           </div>
         </div>
 
-        {/* Paso 3: Campos dinámicos */}
-        <div className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-5 sm:p-6 space-y-5">
-          <div className="flex items-center gap-2 text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
-            <Sparkle size={14} weight="fill" />
-            Paso 03 · Información adicional ({DECISION_LABELS[decision]})
+        {/* C: Detalle y justificación */}
+        <div className="pt-4 border-t border-[var(--ja-border)] space-y-4">
+          <div>
+            <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+              C. Complete el detalle de su propuesta
+            </h2>
+            <p className="text-[13px] text-[var(--ja-muted)] mt-0.5">
+              Los campos mostrados se adaptan automáticamente a la opción seleccionada ({DECISION_LABELS[decision]}).
+            </p>
           </div>
 
           {visibleFields.length === 0 ? (
-            <p className="text-xs text-[var(--sr-ink-muted)]">
-              No hay campos adicionales configurados para esta decisión. Puede añadir la actuación directamente.
+            <p className="text-sm text-[var(--ja-muted)]">
+              No hay campos adicionales requeridos para esta opción. Puede añadirla directamente a su lista.
             </p>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {visibleFields.map((field) => (
                 <DynamicFieldRenderer
                   key={field.id}
@@ -428,32 +402,32 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
 
           <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
             {editingId && (
-              <button type="button" onClick={resetComposer} className="sr-btn-secondary">
-                Cancelar
+              <button type="button" onClick={resetComposer} className="ja-btn-secondary">
+                Cancelar edición
               </button>
             )}
-            <button type="button" onClick={handleSaveAction} className="sr-btn-primary-lg">
+            <button type="button" onClick={handleSaveAction} className="ja-btn-primary">
               <Plus size={16} weight="bold" />
-              <span>{editingId ? 'Guardar cambios' : 'Añadir actuación'}</span>
+              {editingId ? 'Guardar cambios en la actuación' : 'Añadir actuación a mi lista'}
             </button>
           </div>
         </div>
       </section>
 
-      {/* Bandeja de actuaciones guardadas */}
-      <section className="sr-card p-6 sm:p-8 space-y-5">
+      {/* Lista de actuaciones guardadas */}
+      <section className="ja-panel p-6 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display font-semibold text-lg tracking-[-0.025em] text-[var(--sr-ink)] tabular-nums">
-              Actuaciones incluidas ({response.actions.length})
-            </h3>
-            <p className="text-xs text-[var(--sr-ink-muted)] mt-0.5">
-              Revise, edite o duplique las actuaciones antes de pasar al resumen y firma electrónica.
+            <h2 className="font-display font-bold text-lg text-[var(--ja-ink)] tabular-nums">
+              Actuaciones ya añadidas ({response.actions.length})
+            </h2>
+            <p className="text-[13px] text-[var(--ja-muted)]">
+              Puede añadir tantas actuaciones FEDER o FSE+ como necesite y editarlas antes de firmar.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select
-              className="sr-input w-auto py-1.5 px-3 text-xs"
+              className="ja-input w-auto py-1.5 px-3 text-sm"
               value={filterFund}
               onChange={(e) => setFilterFund(e.target.value as 'ALL' | FundType)}
             >
@@ -462,11 +436,11 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               <option value="FSE+">Solo FSE+</option>
             </select>
             <select
-              className="sr-input w-auto py-1.5 px-3 text-xs"
+              className="ja-input w-auto py-1.5 px-3 text-sm"
               value={filterDecision}
               onChange={(e) => setFilterDecision(e.target.value as 'ALL' | ActionDecision)}
             >
-              <option value="ALL">Todas las decisiones</option>
+              <option value="ALL">Todas las opciones</option>
               {DECISION_ORDER.map((d) => (
                 <option key={d} value={d}>
                   {DECISION_LABELS[d]}
@@ -477,9 +451,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
         </div>
 
         {filteredActions.length === 0 ? (
-          <div className="rounded-[12px] border border-dashed border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] p-8 text-center text-sm text-[var(--sr-ink-muted)]">
-            Todavía no hay actuaciones registradas con este filtro. Utilice el formulario superior para añadir
-            actuaciones FEDER o FSE+.
+          <div className="rounded-[8px] border border-dashed border-[var(--ja-border-strong)] bg-[var(--ja-surface-alt)] p-6 text-center text-[14px] text-[var(--ja-muted)]">
+            Todavía no ha añadido ninguna actuación con este filtro. Rellene los apartados <strong>A, B y C</strong> de arriba y pulse <strong>Añadir actuación a mi lista</strong>.
           </div>
         ) : (
           <div className="space-y-3">
@@ -488,24 +461,24 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               return (
                 <div
                   key={act.id}
-                  className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-4 sm:p-5 space-y-3.5"
+                  className="rounded-[8px] border border-[var(--ja-border)] bg-white p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-[5px] border border-[var(--sr-border-strong)] text-[var(--sr-ink)]">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-[4px] bg-[#edf1ee] text-[var(--ja-ink)]">
                           {act.fund}
                         </span>
                         <span
-                          className={`text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded-[5px] ${DECISION_BADGES[act.decision]}`}
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-[4px] ${DECISION_BADGES[act.decision]}`}
                         >
                           {DECISION_LABELS[act.decision]}
                         </span>
-                        <span className="text-xs text-[var(--sr-ink-muted)]">
+                        <span className="text-xs text-[var(--ja-muted)]">
                           {act.parentLabel} · {act.oeLabel}
                         </span>
                       </div>
-                      <div className="text-sm font-semibold text-[var(--sr-ink)]">
+                      <div className="text-[15px] font-bold text-[var(--ja-ink)]">
                         {act.decision === 'nueva'
                           ? formatAnswerValue(act.fieldValues['fld-titulo-nueva']) !== '—'
                             ? formatAnswerValue(act.fieldValues['fld-titulo-nueva'])
@@ -518,14 +491,14 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                       <button
                         type="button"
                         onClick={() => handleEdit(act)}
-                        className="sr-btn-secondary py-1.5 px-2.5 text-xs"
+                        className="ja-btn-secondary py-1.5 px-2.5 text-xs"
                       >
                         <PencilSimple size={13} /> Editar
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDuplicate(act)}
-                        className="sr-btn-secondary py-1.5 px-2.5 text-xs"
+                        className="ja-btn-secondary py-1.5 px-2.5 text-xs"
                       >
                         <Copy size={13} /> Duplicar
                       </button>
@@ -534,7 +507,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                         onClick={() =>
                           onUpdateActions(response.actions.filter((item) => item.id !== act.id))
                         }
-                        className="inline-flex items-center justify-center rounded-[7px] p-1.5 transition sr-badge-red"
+                        className="inline-flex items-center justify-center rounded-[6px] p-1.5 ja-badge-red hover:opacity-90"
                         title="Eliminar actuación"
                       >
                         <Trash size={14} />
@@ -542,14 +515,14 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs rounded-[10px] p-3.5 bg-[var(--sr-bg-elevated)] border border-[var(--sr-border)]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[13px] rounded-[6px] p-3 bg-[var(--ja-surface-alt)] border border-[var(--ja-border)]">
                     {fieldsForCard.map((f) => {
                       const val = formatAnswerValue(act.fieldValues[f.id]);
                       if (val === '—') return null;
                       return (
                         <div key={f.id}>
-                          <span className="text-[var(--sr-ink-muted)]">{f.label}: </span>
-                          <span className="text-[var(--sr-ink)]">{val}</span>
+                          <span className="font-semibold text-[var(--ja-secondary)]">{f.label}: </span>
+                          <span className="text-[var(--ja-ink)]">{val}</span>
                         </div>
                       );
                     })}
@@ -560,13 +533,13 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-          <button type="button" onClick={onPrev} className="sr-btn-secondary">
-            <ArrowLeft size={15} />
-            Anterior: Bloque 2
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--ja-border)]">
+          <button type="button" onClick={onPrev} className="ja-btn-secondary">
+            <ArrowLeft size={16} />
+            Volver al paso 2
           </button>
-          <button type="button" onClick={onNext} className="sr-btn-primary-lg">
-            <span>Continuar al Bloque 4</span>
+          <button type="button" onClick={onNext} className="ja-btn-primary">
+            Continuar al paso 4: Resumen y firma
             <ArrowRight size={17} weight="bold" />
           </button>
         </div>

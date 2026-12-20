@@ -16,17 +16,21 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
   showError = false,
 }) => {
   const errStyle = showError
-    ? { borderColor: 'var(--sr-red-ink)', boxShadow: '0 0 0 1px var(--sr-red-ink)' }
+    ? { borderColor: 'var(--ja-red-ink)', boxShadow: '0 0 0 2px rgba(166, 33, 24, 0.14)' }
     : undefined;
 
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium text-[var(--sr-ink)] tracking-[-0.01em]">
+    <div className="space-y-1.5">
+      <label className="block text-[14.5px] font-semibold text-[var(--ja-ink)] leading-snug">
         {field.label}
-        {field.required && <span className="ml-1 text-[var(--ja-accent)]">*</span>}
+        {field.required ? (
+          <span className="ml-1 text-[var(--ja-red-ink)]" aria-hidden="true">*</span>
+        ) : (
+          <span className="ml-1.5 text-xs font-normal text-[var(--ja-muted)]">(opcional)</span>
+        )}
       </label>
       {field.helpText && (
-        <p className="text-xs text-[var(--sr-ink-muted)] leading-relaxed max-w-[68ch]">
+        <p className="text-[13px] text-[var(--ja-muted)] leading-relaxed max-w-[68ch]">
           {field.helpText}
         </p>
       )}
@@ -34,9 +38,9 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       {field.type === 'short_text' && (
         <input
           type="text"
-          className="sr-input"
+          className="ja-input"
           style={errStyle}
-          placeholder={field.placeholder || 'Escriba su respuesta...'}
+          placeholder={field.placeholder || 'Escriba su respuesta'}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -45,9 +49,9 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       {field.type === 'long_text' && (
         <textarea
           rows={3}
-          className="sr-input resize-y"
+          className="ja-input resize-y"
           style={errStyle}
-          placeholder={field.placeholder || 'Desarrolle su respuesta...'}
+          placeholder={field.placeholder || 'Escriba el detalle correspondiente'}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -56,7 +60,7 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       {field.type === 'number' && (
         <input
           type="number"
-          className="sr-input tabular-nums"
+          className="ja-input tabular-nums"
           style={errStyle}
           placeholder={field.placeholder || '0'}
           value={typeof value === 'number' || typeof value === 'string' ? value : ''}
@@ -67,7 +71,7 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       {field.type === 'date' && (
         <input
           type="date"
-          className="sr-input tabular-nums"
+          className="ja-input tabular-nums"
           style={errStyle}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
@@ -76,12 +80,12 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
 
       {field.type === 'dropdown' && (
         <select
-          className="sr-input"
+          className="ja-input"
           style={errStyle}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">Seleccione una opción...</option>
+          <option value="">Seleccione una opción</option>
           {(field.options || []).map((opt) => (
             <option key={opt} value={opt}>
               {opt}
@@ -91,33 +95,30 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       )}
 
       {field.type === 'single_select' && (
-        <div className="grid grid-cols-1 gap-2 pt-0.5">
-          {(field.options || []).map((opt, idx) => {
+        <div className="space-y-2 pt-0.5">
+          {(field.options || []).map((opt) => {
             const selected = value === opt;
             return (
               <button
                 key={opt}
                 type="button"
                 onClick={() => onChange(opt)}
-                className={`flex items-center justify-between gap-3 rounded-[10px] border px-3.5 py-2.5 text-left text-sm transition ${
+                className={`w-full flex items-center gap-3 rounded-[6px] border px-3.5 py-2.5 text-left text-[14.5px] transition ${
                   selected
-                    ? 'border-[var(--sr-ink)] bg-[var(--sr-btn-sec-bg-hover)] text-[var(--sr-ink)] font-medium'
-                    : 'border-[var(--sr-border)] bg-[var(--sr-bg-input)] text-[var(--sr-ink-secondary)] hover:border-[var(--sr-border-strong)] hover:text-[var(--sr-ink)]'
+                    ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-ink)] font-semibold'
+                    : 'border-[var(--ja-border)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-border-strong)] hover:text-[var(--ja-ink)]'
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <span
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-[5px] text-[11px] font-mono-code font-semibold border transition ${
-                      selected
-                        ? 'bg-[var(--sr-btn-bg)] text-[var(--sr-btn-ink)] border-[var(--sr-btn-bg)]'
-                        : 'bg-transparent text-[var(--sr-ink-muted)] border-[var(--sr-border)]'
-                    }`}
-                  >
-                    {String.fromCharCode(65 + idx)}
-                  </span>
-                  <span>{opt}</span>
+                <span
+                  className={`inline-flex h-4 w-4 items-center justify-center rounded-full border shrink-0 ${
+                    selected
+                      ? 'border-[var(--ja-green-700)] bg-white'
+                      : 'border-[#9aa8a0] bg-white'
+                  }`}
+                >
+                  {selected && <span className="h-2 w-2 rounded-full bg-[var(--ja-green-700)]" />}
                 </span>
-                {selected && <Check size={15} weight="bold" className="text-[var(--ja-accent)] shrink-0" />}
+                <span>{opt}</span>
               </button>
             );
           })}
@@ -125,7 +126,7 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       )}
 
       {field.type === 'multi_select' && (
-        <div className="flex flex-wrap gap-2 pt-0.5">
+        <div className="space-y-2 pt-0.5">
           {(field.options || []).map((opt) => {
             const arr = Array.isArray(value) ? value : [];
             const selected = arr.includes(opt);
@@ -137,9 +138,21 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
                   const next = selected ? arr.filter((x) => x !== opt) : [...arr, opt];
                   onChange(next);
                 }}
-                className={`sr-chip ${selected ? 'sr-chip-selected' : ''}`}
+                className={`w-full flex items-center gap-3 rounded-[6px] border px-3.5 py-2 text-left text-[14px] transition ${
+                  selected
+                    ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-ink)] font-semibold'
+                    : 'border-[var(--ja-border)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-border-strong)]'
+                }`}
               >
-                {selected && <Check size={13} weight="bold" />}
+                <span
+                  className={`inline-flex h-4 w-4 items-center justify-center rounded-[4px] border shrink-0 ${
+                    selected
+                      ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-700)] text-white'
+                      : 'border-[#9aa8a0] bg-white'
+                  }`}
+                >
+                  {selected && <Check size={11} weight="bold" />}
+                </span>
                 <span>{opt}</span>
               </button>
             );
@@ -148,7 +161,7 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       )}
 
       {field.type === 'yes_no' && (
-        <div className="flex gap-2 pt-0.5">
+        <div className="flex gap-2.5 pt-0.5">
           {[
             { label: 'Sí', val: true },
             { label: 'No', val: false },
@@ -159,9 +172,13 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
                 key={item.label}
                 type="button"
                 onClick={() => onChange(item.val)}
-                className={`sr-chip min-w-[96px] justify-center py-2 ${selected ? 'sr-chip-selected' : ''}`}
+                className={`inline-flex items-center gap-2 rounded-[6px] border px-4 py-2 text-sm font-semibold min-w-[96px] justify-center transition ${
+                  selected
+                    ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-green-900)]'
+                    : 'border-[var(--ja-border-input)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-border-strong)]'
+                }`}
               >
-                {selected && <Check size={14} weight="bold" />}
+                {selected && <Check size={14} weight="bold" className="text-[var(--ja-green-700)]" />}
                 {item.label}
               </button>
             );
@@ -178,20 +195,22 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
                 key={n}
                 type="button"
                 onClick={() => onChange(n)}
-                className={`sr-chip h-10 w-11 justify-center tabular-nums font-semibold ${
-                  selected ? 'sr-chip-selected' : ''
+                className={`h-10 w-11 rounded-[6px] border text-sm font-semibold tabular-nums transition ${
+                  selected
+                    ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-700)] text-white'
+                    : 'border-[var(--ja-border-input)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-green-700)]'
                 }`}
               >
                 {n}
               </button>
             );
           })}
-          <span className="ml-2 text-xs text-[var(--sr-ink-muted)]">1 (mín.) · 5 (máx.)</span>
+          <span className="ml-2 text-xs text-[var(--ja-muted)]">1 (mínimo) · 5 (máximo)</span>
         </div>
       )}
 
       {showError && (
-        <p className="text-xs font-medium" style={{ color: 'var(--sr-red-ink)' }}>
+        <p className="text-[13px] font-medium" style={{ color: 'var(--ja-red-ink)' }}>
           Este campo es obligatorio para continuar.
         </p>
       )}

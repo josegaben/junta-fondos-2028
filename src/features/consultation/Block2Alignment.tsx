@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   MagnifyingGlass,
-  PlusCircle,
   Trash,
 } from '@phosphor-icons/react';
 import { DynamicFieldRenderer } from '../../components/DynamicFieldRenderer';
@@ -126,29 +125,26 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
   const fundAlignments = response.alignments.filter((a) => a.fund === activeFund);
 
   return (
-    <div className="space-y-8">
-      <section className="sr-card p-6 sm:p-8 space-y-7">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--sr-border)] pb-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="text-[11px] font-mono-code uppercase tracking-[0.08em] text-[var(--ja-accent)]">
-              Bloque 02 · Vinculación estratégica
-            </div>
-            <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-[-0.035em] leading-[1.1] text-[var(--sr-ink)]">
-              Alineación estratégica de las propuestas
-            </h2>
-          </div>
-          <span className="text-xs font-mono-code px-2.5 py-1 rounded-[6px] sr-badge-ok shrink-0 tabular-nums">
-            {response.alignments.length} OE alineados
-          </span>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--ja-border)]">
+        <div className="space-y-1 max-w-3xl">
+          <h1 className="font-display font-bold text-2xl sm:text-[26px] text-[var(--ja-ink)]">
+            2. Alineación estratégica de sus propuestas
+          </h1>
+          <p className="text-[15px] text-[var(--ja-secondary)] leading-relaxed">
+            Primero marque los Objetivos Específicos (OE) donde trabaja su Centro Directivo; debajo aparecerá una
+            ficha por objetivo para elegir las estrategias europeas, nacionales y andaluzas relacionadas.
+          </p>
         </div>
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-[5px] ja-badge-green shrink-0 tabular-nums">
+          {response.alignments.length} OE seleccionados
+        </span>
+      </div>
 
-        <p className="text-sm sm:text-[15px] text-[var(--sr-ink-secondary)] leading-relaxed max-w-[70ch]">
-          {config.block2.introText}
-        </p>
-
-        {/* Selector de Fondo + buscador */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sr-border)] pb-5">
-          <div className="flex items-center gap-2">
+      <section className="ja-panel p-6 sm:p-7 space-y-6">
+        {/* Selector de programa y buscador */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ja-border)] pb-4">
+          <div className="flex items-center gap-2" role="tablist">
             {(['FEDER', 'FSE+'] as FundType[]).map((fund) => {
               const count = response.alignments.filter((a) => a.fund === fund).length;
               const active = activeFund === fund;
@@ -157,49 +153,65 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
                 <button
                   key={fund}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setActiveFund(fund)}
-                  className={`sr-chip px-4 py-2 font-mono-code font-semibold ${
-                    active ? 'sr-chip-selected' : ''
+                  className={`inline-flex items-center gap-2 rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${
+                    active
+                      ? 'bg-[var(--ja-green-700)] text-white border-[var(--ja-green-700)]'
+                      : 'bg-white text-[var(--ja-secondary)] border-[var(--ja-border-input)] hover:border-[var(--ja-green-700)]'
                   }`}
                 >
-                  <span>{fund}</span>
-                  <span className="opacity-70 tabular-nums">({count})</span>
-                  {!inScope && <span className="text-[10px] opacity-65 font-sans">opcional</span>}
+                  <span>Programa {fund}</span>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded tabular-nums ${
+                      active ? 'bg-white/20 text-white' : 'bg-[#edf1ee] text-[var(--ja-secondary)]'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                  {!inScope && <span className="text-[11px] opacity-75 font-normal">(no marcado en paso 1)</span>}
                 </button>
               );
             })}
           </div>
 
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full sm:w-72">
             <MagnifyingGlass
               size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sr-ink-muted)]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ja-muted)]"
             />
             <input
               type="text"
-              className="sr-input pl-9"
-              placeholder="Filtrar estrategias o planes..."
+              className="ja-input pl-9 py-2 text-sm"
+              placeholder="Buscar estrategia o plan..."
               value={strategySearch}
               onChange={(e) => setStrategySearch(e.target.value)}
             />
           </div>
         </div>
 
-        {/* Paso 1: Objetivos Específicos */}
-        <div className="space-y-4">
-          <h3 className="font-display font-semibold text-base tracking-[-0.02em] text-[var(--sr-ink)]">
-            1. Seleccione los Objetivos Específicos de {activeFund}
-          </h3>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        {/* Paso 2A: Selección de OE con checkboxes claros */}
+        <div className="space-y-3">
+          <div>
+            <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+              2A. Marque los Objetivos Específicos de {activeFund} que aplican a su órgano
+            </h2>
+            <p className="text-[13px] text-[var(--ja-muted)] mt-0.5">
+              Puede seleccionar tantos objetivos como correspondan a sus líneas de trabajo.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {parentGroups.map((grp) => (
               <div
                 key={grp.id}
-                className="rounded-[12px] border border-[var(--sr-border)] bg-[var(--sr-bg-surface)] p-4 space-y-3"
+                className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 space-y-2.5"
               >
-                <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
+                <div className="text-[13px] font-bold text-[var(--ja-green-900)]">
                   {activeFund === 'FEDER' ? `OP ${grp.label}` : `Prioridad ${grp.label}`}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="space-y-1.5">
                   {grp.oes.map((oe) => {
                     const oeLabel = `${oe.code}. ${oe.name}`;
                     const selected = response.alignments.some((a) => a.oeId === oe.id);
@@ -208,10 +220,22 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
                         key={oe.id}
                         type="button"
                         onClick={() => toggleObjective(grp.id, grp.label, oe.id, oeLabel)}
-                        className={`sr-chip text-xs text-left ${selected ? 'sr-chip-selected' : ''}`}
+                        className={`w-full flex items-start gap-2.5 rounded-[6px] border px-3 py-2 text-left text-[13.5px] transition ${
+                          selected
+                            ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-ink)] font-semibold'
+                            : 'border-[var(--ja-border)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-border-strong)]'
+                        }`}
                       >
-                        {selected ? <Check size={13} weight="bold" /> : <PlusCircle size={13} />}
-                        <span>{oeLabel}</span>
+                        <span
+                          className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border shrink-0 ${
+                            selected
+                              ? 'bg-[var(--ja-green-700)] border-[var(--ja-green-700)] text-white'
+                              : 'border-[#9aa8a0] bg-white'
+                          }`}
+                        >
+                          {selected && <Check size={11} weight="bold" />}
+                        </span>
+                        <span className="leading-snug">{oeLabel}</span>
                       </button>
                     );
                   })}
@@ -221,69 +245,61 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
           </div>
         </div>
 
-        {/* Paso 2: Vinculación por OE */}
-        <div className="space-y-4 pt-2">
-          <h3 className="font-display font-semibold text-base tracking-[-0.02em] text-[var(--sr-ink)]">
-            2. Vincule cada OE seleccionado ({fundAlignments.length}) con estrategias e instrumentos
-          </h3>
+        {/* Paso 2B: Vinculación estratégica por cada OE marcado */}
+        <div className="pt-4 border-t border-[var(--ja-border)] space-y-4">
+          <div>
+            <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+              2B. Indique la vinculación estratégica de cada objetivo ({fundAlignments.length})
+            </h2>
+            <p className="text-[13px] text-[var(--ja-muted)] mt-0.5">
+              Marque las estrategias europeas, nacionales y regionales con las que se alinean las propuestas de cada objetivo.
+            </p>
+          </div>
 
           {fundAlignments.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] p-8 text-center text-sm text-[var(--sr-ink-muted)]">
-              Marque uno o más Objetivos Específicos arriba para vincular estrategias europeas,
-              nacionales y regionales.
+            <div className="rounded-[8px] border border-dashed border-[var(--ja-border-strong)] bg-[var(--ja-surface-alt)] p-6 text-center text-[14px] text-[var(--ja-muted)]">
+              Aún no ha seleccionado ningún Objetivo Específico de {activeFund}. Marque uno o más en el apartado <strong>2A</strong> de arriba para empezar.
             </div>
           ) : (
             <div className="space-y-4">
               {fundAlignments.map((al) => (
                 <div
                   key={al.id}
-                  className="rounded-[14px] border border-[var(--sr-border-strong)] bg-[var(--sr-bg-surface)] overflow-hidden"
+                  className="rounded-[8px] border border-[var(--ja-border)] border-l-4 border-l-[var(--ja-green-700)] bg-white overflow-hidden"
                 >
-                  <div className="px-5 py-3.5 border-b border-[var(--sr-border)] flex items-center justify-between gap-3 bg-[var(--sr-bg-elevated)]">
+                  <div className="px-4 py-3 border-b border-[var(--ja-border)] bg-[var(--ja-green-50)] flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--ja-accent)]">
+                      <div className="text-xs font-semibold text-[var(--ja-green-900)]">
                         {al.fund} · {al.parentLabel}
                       </div>
-                      <div className="text-sm font-semibold text-[var(--sr-ink)] mt-0.5">{al.oeLabel}</div>
+                      <div className="text-[15px] font-bold text-[var(--ja-ink)]">{al.oeLabel}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() =>
                         onUpdateAlignments(response.alignments.filter((x) => x.id !== al.id))
                       }
-                      className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-xs font-medium transition sr-badge-red"
+                      className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold ja-badge-red hover:opacity-90"
                     >
                       <Trash size={14} />
                       Quitar
                     </button>
                   </div>
 
-                  <div className="p-5 space-y-5">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                  <div className="p-4 sm:p-5 space-y-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                       {(
                         [
-                          {
-                            key: 'euStrategies',
-                            title: 'Comisión Europea',
-                            items: strategiesByLevel.eu,
-                          },
-                          {
-                            key: 'nationalInstruments',
-                            title: 'Planificación Nacional',
-                            items: strategiesByLevel.national,
-                          },
-                          {
-                            key: 'regionalInstruments',
-                            title: 'Planificación Regional',
-                            items: strategiesByLevel.regional,
-                          },
+                          { key: 'euStrategies', title: 'Comisión Europea', items: strategiesByLevel.eu },
+                          { key: 'nationalInstruments', title: 'Planificación nacional', items: strategiesByLevel.national },
+                          { key: 'regionalInstruments', title: 'Planificación en Andalucía', items: strategiesByLevel.regional },
                         ] as const
                       ).map((col) => (
-                        <div key={col.key} className="space-y-2.5">
-                          <div className="text-[11px] font-mono-code uppercase tracking-[0.06em] text-[var(--sr-ink-muted)]">
+                        <div key={col.key} className="space-y-2">
+                          <div className="text-[13px] font-bold text-[var(--ja-ink)] border-b border-[var(--ja-border)] pb-1">
                             {col.title}
                           </div>
-                          <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto pr-1">
+                          <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                             {col.items.map((st) => {
                               const checked = al[col.key].includes(st.name);
                               return (
@@ -291,17 +307,17 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
                                   key={st.id}
                                   type="button"
                                   onClick={() => toggleStrategyTag(al.id, col.key, st.name)}
-                                  className={`flex items-start gap-2.5 rounded-[8px] border px-3 py-2 text-left text-xs transition ${
+                                  className={`w-full flex items-start gap-2 rounded-[5px] border px-2.5 py-2 text-left text-[13px] transition ${
                                     checked
-                                      ? 'border-[var(--sr-ink)] bg-[var(--sr-btn-sec-bg-hover)] text-[var(--sr-ink)] font-medium'
-                                      : 'border-[var(--sr-border)] bg-[var(--sr-bg-input)] text-[var(--sr-ink-secondary)] hover:border-[var(--sr-border-strong)] hover:text-[var(--sr-ink)]'
+                                      ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-ink)] font-semibold'
+                                      : 'border-[var(--ja-border)] bg-white text-[var(--ja-secondary)] hover:border-[var(--ja-border-strong)]'
                                   }`}
                                 >
                                   <span
-                                    className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border shrink-0 ${
+                                    className={`mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-[3px] border shrink-0 ${
                                       checked
-                                        ? 'bg-[var(--sr-btn-bg)] border-[var(--sr-btn-bg)] text-[var(--sr-btn-ink)]'
-                                        : 'border-[var(--sr-border-input)] bg-transparent'
+                                        ? 'bg-[var(--ja-green-700)] border-[var(--ja-green-700)] text-white'
+                                        : 'border-[#9aa8a0] bg-white'
                                     }`}
                                   >
                                     {checked && <Check size={10} weight="bold" />}
@@ -315,29 +331,29 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-4 border-t border-[var(--sr-border)]">
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
-                          Otros instrumentos o estrategias no listados
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-3 border-t border-[var(--ja-border)]">
+                      <div className="space-y-1">
+                        <label className="block text-[13px] font-semibold text-[var(--ja-ink)]">
+                          Otros instrumentos o planes <span className="font-normal text-[var(--ja-muted)]">(opcional)</span>
                         </label>
                         <input
                           type="text"
-                          className="sr-input text-xs sm:text-sm"
-                          placeholder="Especifique otros planes vigentes o en desarrollo..."
+                          className="ja-input text-sm"
+                          placeholder="Indique otros planes vigentes o en desarrollo"
                           value={al.otherInstruments || ''}
                           onChange={(e) =>
                             updateAlignmentText(al.id, 'otherInstruments', e.target.value)
                           }
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-medium text-[var(--sr-ink-secondary)]">
-                          Notas sobre la vinculación estratégica
+                      <div className="space-y-1">
+                        <label className="block text-[13px] font-semibold text-[var(--ja-ink)]">
+                          Observaciones de alineación <span className="font-normal text-[var(--ja-muted)]">(opcional)</span>
                         </label>
                         <input
                           type="text"
-                          className="sr-input text-xs sm:text-sm"
-                          placeholder="Breve explicación de la contribución al marco estratégico..."
+                          className="ja-input text-sm"
+                          placeholder="Breve nota sobre la vinculación estratégica"
                           value={al.notes || ''}
                           onChange={(e) => updateAlignmentText(al.id, 'notes', e.target.value)}
                         />
@@ -351,7 +367,7 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
         </div>
 
         {block2Fields.length > 0 && (
-          <div className="pt-5 border-t border-[var(--sr-border)] space-y-5">
+          <div className="pt-4 border-t border-[var(--ja-border)] space-y-5">
             {block2Fields.map((field) => (
               <DynamicFieldRenderer
                 key={field.id}
@@ -364,13 +380,13 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-          <button type="button" onClick={onPrev} className="sr-btn-secondary">
-            <ArrowLeft size={15} />
-            Anterior: Bloque 1
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--ja-border)]">
+          <button type="button" onClick={onPrev} className="ja-btn-secondary">
+            <ArrowLeft size={16} />
+            Volver al paso 1
           </button>
-          <button type="button" onClick={onNext} className="sr-btn-primary-lg">
-            <span>Continuar al Bloque 3</span>
+          <button type="button" onClick={onNext} className="ja-btn-primary">
+            Continuar al paso 3: Actuaciones
             <ArrowRight size={17} weight="bold" />
           </button>
         </div>
