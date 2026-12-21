@@ -54,8 +54,21 @@ export async function fetchAuthState(): Promise<{
   authenticated: boolean;
   user: { email: string; name: string; role: string } | null;
   admins: AdminUserPublic[];
+  siteGateEnabled?: boolean;
+  siteAccessGranted?: boolean;
 }> {
   return requestJson('/api/auth');
+}
+
+export async function unlockSiteAccess(password: string): Promise<{
+  ok: boolean;
+  siteGateEnabled: boolean;
+  siteAccessGranted: boolean;
+}> {
+  return requestJson('/api/auth', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'site_unlock', password }),
+  });
 }
 
 export async function loginAdmin(email: string, password: string): Promise<{

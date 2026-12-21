@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { SiteAccessGate } from './components/SiteAccessGate';
 import { DEFAULT_FORM_CONFIG } from './data/defaultConfig';
 import { AdminLoginView } from './features/admin/AdminLoginView';
 import { AdminStudio } from './features/admin/AdminStudio';
@@ -14,6 +15,7 @@ function isAdminRoute(): boolean {
 export const App: React.FC = () => {
   const [config, setConfig] = useState<FormConfig>(DEFAULT_FORM_CONFIG);
   const [loadingConfig, setLoadingConfig] = useState(true);
+  const [siteGateLocked, setSiteGateLocked] = useState(false);
   const [adminMode, setAdminMode] = useState<boolean>(() => isAdminRoute());
   const [authUser, setAuthUser] = useState<{ email: string; name: string; role: string } | null>(
     null,
@@ -26,26 +28,32 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  useEffect(() => {
-    let mounted = true;
-    Promise.all([fetchActiveConfig().catch(() => null), fetchAuthState().catch(() => null)])
-      .then(([cfgRes, authRes]) => {
-        if (!mounted) return;
-        if (cfgRes?.config) {
-          setConfig(cfgRes.config);
-        }
-        if (authRes?.authenticated && authRes.user) {
-          setAuthUser(authRes.user);
-          setAdmins(authRes.admins || []);
-        }
-      })
-      .finally(() => {
-        if (mounted) setLoadingConfig(false);
-      });
-    return () => {
-      mounted = false;
-    };
+  const loadAppState = useCallback(async () => {
+    try {
+      const authRes = await fetchAuthState().catch(() => null);
+      if (authRes?.siteGateEnabled && !authRes?.siteAccessGranted) {
+        setSiteGateLocked(true);
+        return;
+      }
+
+      setSiteGateLocked(false);
+      if (authRes?.authenticated && authRes.user) {
+        setAuthUser(authRes.user);
+        setAdmins(authRes.admins || []);
+      }
+
+      const cfgRes = await fetchActiveConfig().catch(() => null);
+      if (cfgRes?.config) {
+        setConfig(cfgRes.config);
+      }
+    } finally {
+      setLoadingConfig(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadAppState();
+  }, [loadAppState]);
 
   const openAdmin = () => {
     setAdminMode(true);
@@ -69,6 +77,17 @@ export const App: React.FC = () => {
           Cargando consulta DGFE 2028-2034...
         </div>
       </div>
+    );
+  }
+
+  if (siteGateLocked) {
+    return (
+      <SiteAccessGate
+        onUnlocked={async () => {
+          setLoadingConfig(true);
+          await loadAppState();
+        }}
+      />
     );
   }
 

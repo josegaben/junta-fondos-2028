@@ -2,13 +2,18 @@ import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   clearSessionCookie,
+  clearSiteAccessCookie,
   createSessionPayload,
   getAdminSession,
   getMasterKey,
   hashPassword,
+  hasSiteAccess,
+  isSiteGateEnabled,
   readAdminStore,
   setSessionCookie,
+  setSiteAccessCookie,
   verifyPassword,
+  verifySiteAccessPassword,
   writeAdminStore,
 } from './_lib/auth.js';
 import { readRequestBody, sendJson } from './_lib/http.js';
@@ -29,9 +34,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   try {
     if (method === 'GET') {
+      const siteGateEnabled = isSiteGateEnabled();
+      const siteAccessGranted = hasSiteAccess(req);
       const session = getAdminSession(req);
       if (!session) {
-        sendJson(res, 200, { authenticated: false, user: null, admins: [] });
+        sendJson(res, 200, {
+          authenticated: false,
+          user: null,
+          admins: [],
+          siteGateEnabled,
+          siteAccessGranted,
+        });
         return;
       }
       const store = await readAdminStore();
@@ -43,6 +56,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           role: session.role,
         },
         admins: sanitizeAdmins(store.admins),
+        siteGateEnabled,
+        siteAccessGranted,
       });
       return;
     }
@@ -53,13 +68,38 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
 
     const body = await readRequestBody<{
-      action?: 'login' | 'logout' | 'add_admin' | 'remove_admin';
+      action?: 'login' | 'logout' | 'add_admin' | 'remove_admin' | 'site_unlock' | 'site_lock';
       email?: string;
       name?: string;
       password?: string;
       role?: string;
       id?: string;
     }>(req);
+
+    if (body.action === 'site_unlock') {
+      if (!isSiteGateEnabled()) {
+        sendJson(res, 200, { ok: true, siteGateEnabled: false, siteAccessGranted: true });
+        return;
+      }
+      const candidate = body.password || '';
+      if (!verifySiteAccessPassword(candidate)) {
+        sendJson(res, 401, { error: 'Clave de acceso incorrecta. Verifique la contraseña facilitada.' });
+        return;
+      }
+      setSiteAccessCookie(res);
+      sendJson(res, 200, { ok: true, siteGateEnabled: true, siteAccessGranted: true });
+      return;
+    }
+
+    if (body.action === 'site_lock') {
+      clearSiteAccessCookie(res);
+      sendJson(res, 200, {
+        ok: true,
+        siteGateEnabled: isSiteGateEnabled(),
+        siteAccessGranted: !isSiteGateEnabled(),
+      });
+      return;
+    }
 
     if (body.action === 'logout') {
       clearSessionCookie(res);
@@ -81,6 +121,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (matched && verifyPassword(password, matched.salt, matched.passwordHash)) {
         const session = createSessionPayload(matched.email, matched.name, matched.role);
         setSessionCookie(res, session);
+        if (isSiteGateEnabled()) {
+          setSiteAccessCookie(res);
+        }
         sendJson(res, 200, {
           authenticated: true,
           user: { email: session.email, name: session.name, role: session.role },
@@ -102,6 +145,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           (email.includes('jaime') ? 'Jaime Berasategui' : email ? email.split('@')[0] : 'Administrador DGFE');
         const session = createSessionPayload(displayEmail, displayName, matched?.role || 'Administrador DGFE');
         setSessionCookie(res, session);
+        if (isSiteGateEnabled()) {
+          setSiteAccessCookie(res);
+        }
         sendJson(res, 200, {
           authenticated: true,
           user: { email: session.email, name: session.name, role: session.role },

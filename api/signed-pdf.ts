@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getAdminSession } from './_lib/auth.js';
+import { getAdminSession, hasSiteAccess } from './_lib/auth.js';
 import { getQueryParams, readRequestBody, sendJson } from './_lib/http.js';
 import { listPrefix, readBinary, readJson, writeBinary, writeJson } from './_lib/storage.js';
 import type { ConsultationResponse, FormConfig } from '../src/types/schema.js';
@@ -11,6 +11,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const query = getQueryParams(req);
 
   try {
+    if (!hasSiteAccess(req)) {
+      sendJson(res, 401, { error: 'Acceso restringido. Introduzca la clave del entorno de pruebas.' });
+      return;
+    }
+
     if (method === 'GET') {
       const traceCode = (query.get('traceCode') || '').trim();
       const editToken = (query.get('editToken') || '').trim();

@@ -25,6 +25,7 @@ export interface AdminSession {
 
 const AUTH_PATH = 'config/admin-auth.json';
 const COOKIE_NAME = 'ja_dgfe_admin';
+const SITE_COOKIE_NAME = 'ja_dgfe_site_access';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
 
 function getSessionSecret(): string {
@@ -33,6 +34,65 @@ function getSessionSecret(): string {
 
 export function getMasterKey(): string {
   return process.env.ADMIN_MASTER_KEY || 'DGFE-2028-Admin';
+}
+
+export function getSiteAccessPassword(): string {
+  return (process.env.SITE_ACCESS_PASSWORD || '').trim();
+}
+
+export function isSiteGateEnabled(): boolean {
+  return getSiteAccessPassword().length > 0;
+}
+
+export function verifySiteAccessPassword(candidate: string): boolean {
+  const expectedPassword = getSiteAccessPassword();
+  if (!expectedPassword) return false;
+  const a = Buffer.from(candidate.trim(), 'utf8');
+  const b = Buffer.from(expectedPassword, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function appendSetCookie(res: ServerResponse, cookieValue: string): void {
+  const existing = res.getHeader('Set-Cookie');
+  if (!existing) {
+    res.setHeader('Set-Cookie', [cookieValue]);
+    return;
+  }
+  if (Array.isArray(existing)) {
+    res.setHeader('Set-Cookie', [...existing.map(String), cookieValue]);
+    return;
+  }
+  res.setHeader('Set-Cookie', [String(existing), cookieValue]);
+}
+
+function signSiteAccessToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({ scope: 'site', exp: Date.now() + SESSION_TTL_MS }),
+    'utf8',
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySiteAccessToken(token: string | undefined): boolean {
+  if (!token) return false;
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      scope?: string;
+      exp?: number;
+    };
+    return parsed.scope === 'site' && typeof parsed.exp === 'number' && parsed.exp >= Date.now();
+  } catch {
+    return false;
+  }
 }
 
 export function hashPassword(password: string, existingSalt?: string): { salt: string; hash: string } {
@@ -93,6 +153,13 @@ export function getAdminSession(req: IncomingMessage): AdminSession | null {
   return verifySessionToken(cookies[COOKIE_NAME]);
 }
 
+export function hasSiteAccess(req: IncomingMessage): boolean {
+  if (!isSiteGateEnabled()) return true;
+  const cookies = parseCookies(req);
+  if (verifySiteAccessToken(cookies[SITE_COOKIE_NAME])) return true;
+  return Boolean(verifySessionToken(cookies[COOKIE_NAME]));
+}
+
 export function setSessionCookie(res: ServerResponse, session: AdminSession): void {
   const token = signSession(session);
   const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
@@ -104,11 +171,29 @@ export function setSessionCookie(res: ServerResponse, session: AdminSession): vo
     `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
   ];
   if (isProd) parts.push('Secure');
-  res.setHeader('Set-Cookie', parts.join('; '));
+  appendSetCookie(res, parts.join('; '));
 }
 
 export function clearSessionCookie(res: ServerResponse): void {
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+  appendSetCookie(res, `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+}
+
+export function setSiteAccessCookie(res: ServerResponse): void {
+  const token = signSiteAccessToken();
+  const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
+  const parts = [
+    `${SITE_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+  ];
+  if (isProd) parts.push('Secure');
+  appendSetCookie(res, parts.join('; '));
+}
+
+export function clearSiteAccessCookie(res: ServerResponse): void {
+  appendSetCookie(res, `${SITE_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
 }
 
 export async function readAdminStore(): Promise<AdminAuthStore> {
