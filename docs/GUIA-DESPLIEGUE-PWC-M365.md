@@ -5,9 +5,10 @@
 
 Actualmente la aplicación está publicada en un entorno temporal de pruebas en Vercel para revisión interna:
 
-- **Consulta:** `https://japrueba.zaxworld.com`
-- **Panel de administración (`/admin`):** `https://japrueba.zaxworld.com/admin`
+- **Consulta:** `https://junta-fondos-2028.vercel.app/`
+- **Panel de administración (`/admin`):** `https://junta-fondos-2028.vercel.app/admin`
 - **Privacidad:** no indexable por buscadores (`noindex` y `robots.txt`) y protegido por contraseña. La clave de acceso se facilita en el correo aparte y no se incluye en este documento ni en el código.
+- **Acceso desde PwC:** si la red corporativa de PwC bloquea el acceso al enlace, basta con conectarse desde el wifi personal del móvil o desde el wifi de casa.
 
 ---
 
