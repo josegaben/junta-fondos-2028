@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Identidad oficial Junta de Andalucía · DGFE */
+  --ja-green-950: #00381d;
+  --ja-green-900: #004f29;
+  --ja-green-700: #006837;
+  --ja-green-600: #0b7a44;
+  --ja-green-200: #c3dccb;
+  --ja-green-100: #e6f2e8;
+  --ja-green-50: #f3f8f4;
+
+  /* Superficies limpias de papel administrativo */
+  --ja-bg: #f7f8f7;
+  --ja-surface: #ffffff;
+  --ja-surface-alt: #f9faf9;
+  --ja-ink: #141c17;
+  --ja-secondary: #3e4c44;
+  --ja-muted: #66756d;
+  --ja-border: #dce3df;
+  --ja-border-strong: #bfcac3;
+  --ja-border-input: #c6d0ca;
+
+  /* Estados sobrios */
+  --ja-amber-bg: #fdf6e3;
+  --ja-amber-border: #e5c87b;
+  --ja-amber-ink: #7a5200;
+  --ja-red-bg: #fdf2f2;
+  --ja-red-border: #f2c5c3;
+  --ja-red-ink: #a62118;
+  --ja-blue-bg: #f0f5fc;
+  --ja-blue-border: #c3d8f5;
+  --ja-blue-ink: #1754b8;
+
+  /* Tipografías oficiales */
+  --font-display: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--ja-bg);
+    color: var(--ja-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--ja-bg);
+    color: var(--ja-ink);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: var(--ja-green-100);
+    color: var(--ja-green-950);
+  }
+}
+
+/* Paneles administrativos sobrios (sin sombras artificiales ni brillos) */
+.ja-panel {
+  background-color: var(--ja-surface);
+  border: 1px solid var(--ja-border);
+  border-radius: 10px;
+}
+
+.ja-panel-subtle {
+  background-color: var(--ja-surface-alt);
+  border: 1px solid var(--ja-border);
+  border-radius: 8px;
+}
+
+.ja-band {
+  background-color: var(--ja-green-100);
+  border-left: 3px solid var(--ja-green-700);
+  color: var(--ja-green-900);
+}
+
+/* Campos de formulario de alta legibilidad */
+.ja-input {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--ja-border-input);
+  background-color: #ffffff;
+  color: var(--ja-ink);
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ja-input::placeholder {
+  color: #84918a;
+}
+
+.ja-input:hover:not(:disabled) {
+  border-color: #93a39a;
+}
+
+.ja-input:focus {
+  outline: none;
+  border-color: var(--ja-green-700);
+  box-shadow: 0 0 0 3px rgba(0, 104, 55, 0.14);
+}
+
+.ja-input:disabled {
+  background-color: #f1f3f1;
+  color: var(--ja-muted);
+  cursor: not-allowed;
+}
+
+/* Botones institucionales claros */
+.ja-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--ja-green-700);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  border-radius: 6px;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--ja-green-700);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ja-btn-primary:hover:not(:disabled) {
+  background-color: var(--ja-green-900);
+  border-color: var(--ja-green-900);
+}
+
+.ja-btn-primary:focus-visible {
+  outline: 2px solid var(--ja-green-700);
+  outline-offset: 2px;
+}
+
+.ja-btn-primary:disabled {
+  opacity: 0.48;
+}
+
+.ja-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: #ffffff;
+  color: var(--ja-ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  border-radius: 6px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--ja-border-input);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ja-btn-secondary:hover:not(:disabled) {
+  background-color: var(--ja-surface-alt);
+  border-color: var(--ja-border-strong);
+}
+
+.ja-btn-secondary:disabled {
+  opacity: 0.48;
+}
+
+.ja-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: transparent;
+  color: var(--ja-secondary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ja-btn-ghost:hover:not(:disabled) {
+  background-color: #edf1ee;
+  color: var(--ja-ink);
+}
+
+/* Badges sobrios de estado */
+.ja-badge-green {
+  background-color: var(--ja-green-100);
+  border: 1px solid var(--ja-green-200);
+  color: var(--ja-green-900);
+}
+
+.ja-badge-amber {
+  background-color: var(--ja-amber-bg);
+  border: 1px solid var(--ja-amber-border);
+  color: var(--ja-amber-ink);
+}
+
+.ja-badge-red {
+  background-color: var(--ja-red-bg);
+  border: 1px solid var(--ja-red-border);
+  color: var(--ja-red-ink);
+}
+
+.ja-badge-blue {
+  background-color: var(--ja-blue-bg);
+  border: 1px solid var(--ja-blue-border);
+  color: var(--ja-blue-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
