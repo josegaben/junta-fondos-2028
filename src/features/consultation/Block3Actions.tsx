@@ -50,6 +50,13 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
 }) => {
   const defaultFund = response.respondent.selectedFunds[0] || 'FEDER';
   const [fund, setFund] = useState<FundType>(defaultFund);
+
+  useEffect(() => {
+    const selected = response.respondent.selectedFunds;
+    if (selected.length > 0 && !selected.includes(fund)) {
+      setFund(selected[0]);
+    }
+  }, [response.respondent.selectedFunds, fund]);
   const [parentId, setParentId] = useState<string>('');
   const [oeId, setOeId] = useState<string>('');
   const [taId, setTaId] = useState<string>('');

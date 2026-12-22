@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -41,6 +41,12 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
 
   const [activeFund, setActiveFund] = useState<FundType>(availableFunds[0]);
   const [strategySearch, setStrategySearch] = useState('');
+
+  useEffect(() => {
+    if (!availableFunds.includes(activeFund)) {
+      setActiveFund(availableFunds[0]);
+    }
+  }, [availableFunds, activeFund]);
 
   const block2Fields = useMemo(() => getActiveFieldsForBlock(config, 'block2'), [config]);
 

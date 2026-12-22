@@ -4,12 +4,15 @@ import {
   Check,
   CloudCheck,
   Copy,
+  FilePdf,
   FolderOpen,
   GearSix,
+  PlayCircle,
   X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { JuntaLogo } from '../../components/JuntaLogo';
+import { buildPresentationExampleResponse } from '../../data/demoResponses';
 import type {
   ActionProposalEntry,
   ConsultationResponse,
@@ -22,6 +25,7 @@ import {
   saveConsultationResponse,
   uploadSignedPdf,
 } from '../../utils/apiClient';
+import { exportResponseToPdf } from '../../utils/exportPdf';
 import {
   createEmptyResponse,
   getActiveFieldsForBlock,
@@ -101,7 +105,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
   }, [previewMode]);
 
   useEffect(() => {
-    if (previewMode || typeof window === 'undefined') return;
+    if (previewMode || response.isDemo || typeof window === 'undefined') return;
     try {
       localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(response));
     } catch {
@@ -111,7 +115,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
 
   const persistToCloud = useCallback(
     async (draft: ConsultationResponse) => {
-      if (previewMode) return draft;
+      if (previewMode || draft.isDemo) return draft;
       if (!draft.respondent.consejeriaId && !draft.respondent.contactEmail) return draft;
 
       setSaveState('saving');
@@ -142,7 +146,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
   );
 
   useEffect(() => {
-    if (previewMode) return;
+    if (previewMode || response.isDemo) return;
     if (!response.respondent.consejeriaId && !response.respondent.contactEmail) return;
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
     debounceRef.current = window.setTimeout(() => {
@@ -234,7 +238,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
       setActiveBlock(1);
       return;
     }
-    if (previewMode) {
+    if (previewMode || response.isDemo) {
       setResponse((prev) => ({
         ...prev,
         traceCode: prev.traceCode || 'DGFE-2028-PREVIEW',
@@ -260,7 +264,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
   };
 
   const handleUploadSignedPdf = async (file: File) => {
-    if (previewMode) return;
+    if (previewMode || response.isDemo) return;
     const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));
@@ -324,6 +328,15 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     }
   };
 
+  const handleLoadExample = () => {
+    if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    const example = buildPresentationExampleResponse(config.version);
+    setResponse(example);
+    setShowValidationErrors(false);
+    setSaveState('idle');
+    setSaveError(null);
+  };
+
   const copyRecoveryLink = async () => {
     if (!response.traceCode || !response.editToken) return;
     const url = `${window.location.origin}/?trace=${encodeURIComponent(response.traceCode)}&token=${encodeURIComponent(response.editToken)}`;
@@ -372,6 +385,18 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
                 <span className="text-xs font-medium px-1.5" style={{ color: 'var(--ja-red-ink)' }} title={saveError || ''}>
                   Error al guardar
                 </span>
+              )}
+
+              {config.status === 'piloto' && (
+                <button
+                  type="button"
+                  onClick={handleLoadExample}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--ja-green-700)] bg-[var(--ja-green-50)] hover:bg-[var(--ja-green-100)] text-[var(--ja-green-900)] py-1.5 px-3 text-[13px] font-semibold transition"
+                  title="Rellenar automáticamente los 4 bloques con un ejemplo completo (no se guarda en la base de datos)"
+                >
+                  <PlayCircle size={16} weight="duotone" />
+                  <span className="hidden sm:inline">Cargar ejemplo</span>
+                </button>
               )}
 
               <button
@@ -451,7 +476,45 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
         </header>
       )}
 
-      {/* Aviso breve de estado cerrado o piloto */}
+      {/* Aviso breve de estado cerrado o barra de ejemplo en presentación */}
+      {!previewMode && response.isDemo && (
+        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-5">
+          <div className="rounded-[8px] border border-[var(--ja-green-200)] bg-[var(--ja-green-50)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13.5px]">
+            <div className="text-[var(--ja-green-900)]">
+              <strong>Ejemplo cargado para presentación</strong>
+              <span className="text-[var(--ja-secondary)]">
+                {' '}
+                · {response.respondent.consejeriaName} ({response.respondent.selectedFunds.join(' y ')} · {response.actions.length} actuaciones). No se guarda en el listado real.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => exportResponseToPdf(response, config)}
+                className="ja-btn-primary py-1.5 px-3 text-xs"
+              >
+                <FilePdf size={15} weight="bold" />
+                Ver PDF de ejemplo
+              </button>
+              <button
+                type="button"
+                onClick={() => goToBlock(4)}
+                className="ja-btn-secondary py-1.5 px-3 text-xs"
+              >
+                Ir al paso 4
+              </button>
+              <button
+                type="button"
+                onClick={handleStartNew}
+                className="ja-btn-ghost py-1.5 px-2.5 text-xs"
+              >
+                Limpiar ejemplo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {!previewMode && config.status === 'cerrada' && (
         <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-5">
           <div className="rounded-[8px] px-4 py-3 text-sm ja-badge-amber">

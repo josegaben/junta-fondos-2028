@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -73,6 +73,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
   onConfirmSubmission,
   onUploadSignedPdf,
   isSaving,
+  activeBlock,
   onSyncBlock,
 }) => {
   const b1Fields = useMemo(() => getActiveFieldsForBlock(config, 'block1'), [config]);
@@ -115,6 +116,16 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
   const safeIdx = Math.min(cardIndex, Math.max(0, cards.length - 1));
   const currentCard = cards[safeIdx];
   const pct = Math.round(((safeIdx + 1) / Math.max(1, cards.length)) * 100);
+
+  useEffect(() => {
+    if (currentCard && currentCard.block !== activeBlock) {
+      const targetIdx = cards.findIndex((c) => c.block === activeBlock);
+      if (targetIdx >= 0) {
+        setCardIndex(targetIdx);
+        setShowError(false);
+      }
+    }
+  }, [activeBlock, cards, currentCard]);
 
   const activeConsejerias = useMemo(() => config.consejerias.filter((c) => c.active), [config.consejerias]);
   const filteredCentros = useMemo(
