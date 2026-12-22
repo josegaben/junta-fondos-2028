@@ -15,5 +15,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "viteLocalApi.ts", "api"]
+  "include": ["vite.config.ts", "viteLocalApi.ts", "api", "server"]
 }

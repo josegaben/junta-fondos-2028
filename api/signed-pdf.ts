@@ -42,6 +42,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         return;
       }
 
+      if (!record.signedPdf.pathname.startsWith('signed-pdfs/')) {
+        sendJson(res, 404, { error: 'Archivo PDF no encontrado en almacenamiento.' });
+        return;
+      }
       const pdfBuf = await readBinary(record.signedPdf.pathname);
       if (!pdfBuf) {
         sendJson(res, 404, { error: 'Archivo PDF no encontrado en almacenamiento.' });
@@ -106,7 +110,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         return;
       }
 
-      const pdfPathname = `signed-pdfs/${existing.traceCode}.pdf`;
+      const pdfPathname = `signed-pdfs/${id}.pdf`;
       await writeBinary(pdfPathname, buffer, 'application/pdf');
 
       const updated: ConsultationResponse = {

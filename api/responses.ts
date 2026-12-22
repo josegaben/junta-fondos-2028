@@ -94,7 +94,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
         const list = Array.isArray(body.responses) ? body.responses : [];
         await Promise.all(
-          list.map((item) => writeJson(`${RESPONSES_PREFIX}${item.id}.json`, item)),
+          list.map((item) =>
+            writeJson(`${RESPONSES_PREFIX}${String(item.id).replace(/[^a-zA-Z0-9_-]/g, '')}.json`, item),
+          ),
         );
         sendJson(res, 200, { ok: true, count: list.length });
         return;
@@ -120,32 +122,46 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
       }
 
+      // Una consulta firmada queda bloqueada para que el PDF y los datos sigan coincidiendo.
+      if (existing?.status === 'firmada') {
+        const sameContent =
+          computeContentHash({ ...incoming, configVersion: existing.configVersion }) === existing.contentHash;
+        if (sameContent) {
+          sendJson(res, 200, { response: existing });
+        } else {
+          sendJson(res, 409, { error: 'La consulta ya está firmada y no admite cambios.' });
+        }
+        return;
+      }
+
+      // El estado "firmada" solo lo asigna /api/signed-pdf al recibir el PDF.
       const nextStatus =
-        incoming.status === 'firmada' || existing?.status === 'firmada'
-          ? incoming.status || existing?.status || 'borrador'
-          : incoming.status || existing?.status || 'borrador';
+        incoming.status === 'enviada' || incoming.status === 'borrador'
+          ? incoming.status
+          : existing?.status || 'borrador';
 
       const merged: ConsultationResponse = {
         id: targetId,
-        traceCode: existing?.traceCode || incoming.traceCode || generateTraceCode(),
-        editToken: existing?.editToken || incoming.editToken || crypto.randomBytes(16).toString('hex'),
+        // Código, clave, PDF firmado y marca de demo los decide el servidor, nunca el navegador.
+        traceCode: existing?.traceCode || generateTraceCode(),
+        editToken: existing?.editToken || crypto.randomBytes(16).toString('hex'),
         status: nextStatus,
         createdAt: existing?.createdAt || incoming.createdAt || now,
         updatedAt: now,
         submittedAt:
-          nextStatus === 'enviada' || nextStatus === 'firmada'
+          nextStatus === 'enviada'
             ? existing?.submittedAt || incoming.submittedAt || now
             : existing?.submittedAt,
         contentHash: computeContentHash(incoming),
         configVersion: incoming.configVersion ?? existing?.configVersion ?? 1,
-        isDemo: incoming.isDemo ?? existing?.isDemo,
+        isDemo: existing?.isDemo,
         respondent: incoming.respondent,
         block1Answers: incoming.block1Answers ?? {},
         alignments: incoming.alignments ?? [],
         actions: incoming.actions ?? [],
         block2Answers: incoming.block2Answers ?? {},
         block4Answers: incoming.block4Answers ?? {},
-        signedPdf: existing?.signedPdf ?? incoming.signedPdf,
+        signedPdf: existing?.signedPdf,
       };
 
       await writeJson(pathname, merged);
@@ -166,7 +182,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       const pathname = `${RESPONSES_PREFIX}${id}.json`;
       const existing = await readJson<ConsultationResponse>(pathname);
-      if (existing?.signedPdf?.pathname) {
+      if (existing?.signedPdf?.pathname.startsWith('signed-pdfs/')) {
         await deleteBlob(existing.signedPdf.pathname);
       }
       await deleteBlob(pathname);

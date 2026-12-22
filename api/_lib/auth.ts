@@ -28,16 +28,28 @@ const COOKIE_NAME = 'ja_dgfe_admin';
 const SITE_COOKIE_NAME = 'ja_dgfe_site_access';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
 
+export function isProduction(): boolean {
+  return Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
+}
+
+/** En producción no hay valores por defecto: si falta la variable, la petición falla. */
+function requiredSecret(name: string, localFallback: string): string {
+  const value = (process.env[name] || '').trim();
+  if (value) return value;
+  if (isProduction()) throw new Error(`Falta la variable de servidor ${name}.`);
+  return localFallback;
+}
+
 function getSessionSecret(): string {
-  return process.env.SESSION_SECRET || 'dev-local-session-secret-junta-andalucia-2028';
+  return requiredSecret('SESSION_SECRET', 'solo-desarrollo-local');
 }
 
 export function getMasterKey(): string {
-  return process.env.ADMIN_MASTER_KEY || 'DGFE-2028-Admin';
+  return requiredSecret('ADMIN_MASTER_KEY', 'solo-desarrollo-local');
 }
 
 export function getSiteAccessPassword(): string {
-  return (process.env.SITE_ACCESS_PASSWORD || '').trim();
+  return requiredSecret('SITE_ACCESS_PASSWORD', '');
 }
 
 export function isSiteGateEnabled(): boolean {
@@ -162,7 +174,7 @@ export function hasSiteAccess(req: IncomingMessage): boolean {
 
 export function setSessionCookie(res: ServerResponse, session: AdminSession): void {
   const token = signSession(session);
-  const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
+  const isProd = isProduction();
   const parts = [
     `${COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
@@ -180,7 +192,7 @@ export function clearSessionCookie(res: ServerResponse): void {
 
 export function setSiteAccessCookie(res: ServerResponse): void {
   const token = signSiteAccessToken();
-  const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
+  const isProd = isProduction();
   const parts = [
     `${SITE_COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
