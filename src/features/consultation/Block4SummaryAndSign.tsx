@@ -4,7 +4,6 @@ import {
   CheckCircle,
   Copy,
   FilePdf,
-  FileXls,
   PaperPlaneTilt,
   UploadSimple,
   WarningCircle,
@@ -15,7 +14,6 @@ import type {
   FieldAnswerValue,
   FormConfig,
 } from '../../types/schema';
-import { exportSingleResponseExcel } from '../../utils/exportExcel';
 import { exportResponseToPdf } from '../../utils/exportPdf';
 import {
   formatAnswerValue,
@@ -363,7 +361,7 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
           </div>
         )}
 
-        {/* Paso 2: Descargar PDF y Excel */}
+        {/* Paso 2: Descargar PDF oficial */}
         <div className="rounded-[8px] border border-[var(--ja-border)] p-4 sm:p-5 space-y-3">
           <div className="flex gap-3.5 items-start">
             <span className="h-7 w-7 rounded-full bg-[#e6ece8] text-[var(--ja-green-900)] text-sm font-bold flex items-center justify-center shrink-0">
@@ -371,7 +369,7 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
             </span>
             <div>
               <div className="text-[15px] font-bold text-[var(--ja-ink)]">
-                Descargue el documento PDF oficial y el archivo Excel
+                Descargue el documento PDF oficial para firma electrónica
               </div>
               <p className="text-[13px] text-[var(--ja-secondary)]">
                 El PDF está maquetado en A4 para su firma electrónica con Autofirma o Port@firmas.
@@ -379,11 +377,11 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:pl-10">
+          <div className="max-w-md sm:pl-10">
             <button
               type="button"
               onClick={() => exportResponseToPdf(response, config)}
-              className="rounded-[8px] border border-[var(--ja-green-700)] bg-white hover:bg-[var(--ja-green-50)] p-3.5 text-left transition flex items-center gap-3.5"
+              className="w-full rounded-[8px] border border-[var(--ja-green-700)] bg-white hover:bg-[var(--ja-green-50)] p-3.5 text-left transition flex items-center gap-3.5"
             >
               <FilePdf size={28} weight="duotone" className="text-[var(--ja-green-700)] shrink-0" />
               <div>
@@ -391,20 +389,6 @@ export const Block4SummaryAndSign: React.FC<Block4SummaryAndSignProps> = ({
                   Descargar PDF para firma electrónica
                 </div>
                 <div className="text-xs text-[var(--ja-muted)]">Con código de trazabilidad y espacio de firma</div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => exportSingleResponseExcel(response, config)}
-              className="rounded-[8px] border border-[var(--ja-border-input)] bg-white hover:bg-[var(--ja-surface-alt)] p-3.5 text-left transition flex items-center gap-3.5"
-            >
-              <FileXls size={28} weight="duotone" className="text-[var(--ja-green-700)] shrink-0" />
-              <div>
-                <div className="text-[14px] font-bold text-[var(--ja-ink)]">
-                  Descargar Excel estructurado (.xlsx)
-                </div>
-                <div className="text-xs text-[var(--ja-muted)]">Hojas separadas FEDER y FSE+</div>
               </div>
             </button>
           </div>

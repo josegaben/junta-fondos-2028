@@ -365,7 +365,7 @@ export const Block1IntroAndId: React.FC<Block1IntroAndIdProps> = ({
               </li>
               <li className="flex gap-2.5">
                 <span className="font-bold text-[var(--ja-green-700)] tabular-nums shrink-0">4.</span>
-                <span><strong className="text-[var(--ja-ink)]">Resumen y firma:</strong> descargar el PDF para Autofirma y el Excel.</span>
+                <span><strong className="text-[var(--ja-ink)]">Resumen y firma:</strong> descargar el PDF oficial para Autofirma.</span>
               </li>
             </ol>
           </div>

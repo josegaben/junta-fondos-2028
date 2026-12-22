@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   MagnifyingGlass,
-  Trash,
 } from '@phosphor-icons/react';
 import { DynamicFieldRenderer } from '../../components/DynamicFieldRenderer';
 import type {
@@ -274,23 +273,11 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
                   key={al.id}
                   className="rounded-[8px] border border-[var(--ja-border)] border-l-4 border-l-[var(--ja-green-700)] bg-white overflow-hidden"
                 >
-                  <div className="px-4 py-3 border-b border-[var(--ja-border)] bg-[var(--ja-green-50)] flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-xs font-semibold text-[var(--ja-green-900)]">
-                        {al.fund} · {al.parentLabel}
-                      </div>
-                      <div className="text-[15px] font-bold text-[var(--ja-ink)]">{al.oeLabel}</div>
+                  <div className="px-4 py-3 border-b border-[var(--ja-border)] bg-[var(--ja-green-50)]">
+                    <div className="text-xs font-semibold text-[var(--ja-green-900)]">
+                      {al.fund} · {al.parentLabel}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateAlignments(response.alignments.filter((x) => x.id !== al.id))
-                      }
-                      className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold ja-badge-red hover:opacity-90"
-                    >
-                      <Trash size={14} />
-                      Quitar
-                    </button>
+                    <div className="text-[15px] font-bold text-[var(--ja-ink)]">{al.oeLabel}</div>
                   </div>
 
                   <div className="p-4 sm:p-5 space-y-4">
