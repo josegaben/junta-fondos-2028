@@ -2,83 +2,65 @@ import React, { useState } from 'react';
 import {
   Buildings,
   Check,
-  Compass,
   FileText,
   ListChecks,
   Plus,
   SealCheck,
   Trash,
 } from '@phosphor-icons/react';
-import type {
-  ConsultationStatus,
-  FormConfig,
-  FundType,
-  StrategyLevel,
-} from '../../types/schema';
+import type { ConsultationStatus, FormConfig, FundType } from '../../types/schema';
+import { getDeadlineLabel, getDefaultFundsForConsejeria } from '../../utils/helpers';
 
 interface CatalogsTabProps {
   draftConfig: FormConfig;
   onChangeConfig: (next: FormConfig) => void;
 }
 
-type SubTab = 'block1' | 'strategies' | 'anexoi' | 'anexoii' | 'block4';
+type SubTab = 'block1' | 'anexoi' | 'anexoii' | 'block4';
 
-export const CatalogsTab: React.FC<CatalogsTabProps> = ({
-  draftConfig,
-  onChangeConfig,
-}) => {
+export const CatalogsTab: React.FC<CatalogsTabProps> = ({ draftConfig, onChangeConfig }) => {
   const [subTab, setSubTab] = useState<SubTab>('block1');
-  const [newStrategyName, setNewStrategyName] = useState('');
-  const [newStrategyLevel, setNewStrategyLevel] = useState<StrategyLevel>('eu');
-  const [newCentroName, setNewCentroName] = useState('');
-  const [newCentroCons, setNewCentroCons] = useState(draftConfig.consejerias[0]?.id || '');
-  const [newCentroFunds, setNewCentroFunds] = useState<FundType[]>(['FEDER']);
+  const [newConsName, setNewConsName] = useState('');
+  const [newConsFunds, setNewConsFunds] = useState<FundType[]>(['FEDER']);
   const [anexoIIFund, setAnexoIIFund] = useState<FundType>('FEDER');
   const [newTaParent, setNewTaParent] = useState('');
   const [newTaOe, setNewTaOe] = useState('');
   const [newTaCode, setNewTaCode] = useState('');
   const [newTaName, setNewTaName] = useState('');
 
-  const addStrategy = () => {
-    if (!newStrategyName.trim()) return;
-    const list = draftConfig.block2.strategies;
-    const nextOrder = list.filter((s) => s.level === newStrategyLevel).length + 1;
+  const addConsejeria = () => {
+    if (!newConsName.trim()) return;
     onChangeConfig({
       ...draftConfig,
-      block2: {
-        ...draftConfig.block2,
-        strategies: [
-          ...list,
-          {
-            id: `st-${Date.now().toString(36)}`,
-            level: newStrategyLevel,
-            name: newStrategyName.trim(),
-            active: true,
-            order: nextOrder,
-          },
-        ],
-      },
-    });
-    setNewStrategyName('');
-  };
-
-  const addCentroDirectivo = () => {
-    if (!newCentroName.trim() || !newCentroCons) return;
-    onChangeConfig({
-      ...draftConfig,
-      centrosDirectivos: [
-        ...draftConfig.centrosDirectivos,
+      consejerias: [
+        ...draftConfig.consejerias,
         {
-          id: `cd-${Date.now().toString(36)}`,
-          name: newCentroName.trim(),
-          consejeriaId: newCentroCons,
-          funds: newCentroFunds.length ? newCentroFunds : ['FEDER'],
+          id: `cons-${Date.now().toString(36)}`,
+          name: newConsName.trim(),
+          funds: newConsFunds.length ? newConsFunds : ['FEDER'],
           active: true,
         },
       ],
     });
-    setNewCentroName('');
+    setNewConsName('');
   };
+
+  const toggleConsejeriaFund = (consId: string, fund: FundType) => {
+    onChangeConfig({
+      ...draftConfig,
+      consejerias: draftConfig.consejerias.map((c) => {
+        if (c.id !== consId) return c;
+        const current = c.funds && c.funds.length ? c.funds : getDefaultFundsForConsejeria(draftConfig, c.id);
+        const exists = current.includes(fund);
+        if (exists && current.length === 1) return c;
+        const next = exists ? current.filter((f) => f !== fund) : [...current, fund];
+        return { ...c, funds: next };
+      }),
+    });
+  };
+
+  const currentParents = anexoIIFund === 'FEDER' ? draftConfig.feder : draftConfig.fsePlus;
+  const effectiveParent = currentParents.find((p) => p.id === newTaParent) || currentParents[0];
 
   const addActionTypeAnexoII = () => {
     if (!newTaName.trim()) return;
@@ -129,17 +111,13 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
     setNewTaName('');
   };
 
-  const currentParents = anexoIIFund === 'FEDER' ? draftConfig.feder : draftConfig.fsePlus;
-  const effectiveParent = currentParents.find((p) => p.id === newTaParent) || currentParents[0];
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         {(
           [
             { key: 'block1', label: 'Marco 2028-2034 (Bloque 1)', icon: <FileText size={15} /> },
-            { key: 'strategies', label: 'Estrategias (Bloque 2)', icon: <Compass size={15} /> },
-            { key: 'anexoi', label: 'Consejerías (Anexo I)', icon: <Buildings size={15} /> },
+            { key: 'anexoi', label: 'Consejerías', icon: <Buildings size={15} /> },
             { key: 'anexoii', label: 'FEDER y FSE+ (Anexo II)', icon: <ListChecks size={15} /> },
             { key: 'block4', label: 'Estado y firma (Bloque 4)', icon: <SealCheck size={15} /> },
           ] as const
@@ -194,6 +172,22 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
               />
             </div>
             <div className="md:col-span-2 space-y-1">
+              <label className="block text-[13px] font-semibold text-[var(--ja-ink)]">
+                Fecha límite mostrada en el lateral (informativa, sin cierre automático)
+              </label>
+              <input
+                type="text"
+                className="ja-input max-w-sm"
+                value={getDeadlineLabel(draftConfig)}
+                onChange={(e) =>
+                  onChangeConfig({
+                    ...draftConfig,
+                    block1: { ...draftConfig.block1, deadlineLabel: e.target.value },
+                  })
+                }
+              />
+            </div>
+            <div className="md:col-span-2 space-y-1">
               <label className="block text-[13px] font-semibold text-[var(--ja-ink)]">Texto introductorio Bloque 1</label>
               <textarea
                 rows={3}
@@ -240,7 +234,7 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
           <div className="pt-4 border-t border-[var(--ja-border)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-[var(--ja-green-900)]">
-                Enlaces de referencia
+                Enlaces de referencia (mostrados en el cuerpo del Bloque 1)
               </h3>
               <button
                 type="button"
@@ -322,198 +316,31 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
               ))}
             </div>
           </div>
-
-          <div className="pt-4 border-t border-[var(--ja-border)] space-y-3">
-            <h3 className="text-sm font-bold text-[var(--ja-green-900)]">Hitos del calendario</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {draftConfig.block1.milestones.map((m, idx) => (
-                <div
-                  key={m.id}
-                  className="rounded-[8px] border border-[var(--ja-border)] p-3.5 bg-[var(--ja-surface-alt)] space-y-2"
-                >
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      className="w-40 ja-input py-1.5 text-xs font-bold text-[var(--ja-green-900)]"
-                      value={m.dateLabel}
-                      onChange={(e) => {
-                        const next = [...draftConfig.block1.milestones];
-                        next[idx] = { ...m, dateLabel: e.target.value };
-                        onChangeConfig({ ...draftConfig, block1: { ...draftConfig.block1, milestones: next } });
-                      }}
-                    />
-                    <input
-                      type="text"
-                      className="flex-1 ja-input py-1.5 text-xs font-semibold"
-                      value={m.title}
-                      onChange={(e) => {
-                        const next = [...draftConfig.block1.milestones];
-                        next[idx] = { ...m, title: e.target.value };
-                        onChangeConfig({ ...draftConfig, block1: { ...draftConfig.block1, milestones: next } });
-                      }}
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    className="ja-input py-1.5 text-xs"
-                    value={m.description || ''}
-                    placeholder="Descripción del hito"
-                    onChange={(e) => {
-                      const next = [...draftConfig.block1.milestones];
-                      next[idx] = { ...m, description: e.target.value };
-                      onChangeConfig({ ...draftConfig, block1: { ...draftConfig.block1, milestones: next } });
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {subTab === 'strategies' && (
-        <div className="ja-panel p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap gap-3 items-end rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4">
-            <div className="flex-1 min-w-[220px] space-y-1">
-              <label className="block text-[13px] font-semibold">Nueva estrategia o instrumento</label>
-              <input
-                type="text"
-                className="ja-input"
-                placeholder="Ej. Pacto Rural Europeo / Plan Andaluz..."
-                value={newStrategyName}
-                onChange={(e) => setNewStrategyName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="block text-[13px] font-semibold">Ámbito</label>
-              <select
-                className="ja-input w-auto"
-                value={newStrategyLevel}
-                onChange={(e) => setNewStrategyLevel(e.target.value as StrategyLevel)}
-              >
-                <option value="eu">Comisión Europea</option>
-                <option value="national">Planificación nacional</option>
-                <option value="regional">Planificación en Andalucía</option>
-              </select>
-            </div>
-            <button type="button" onClick={addStrategy} className="ja-btn-primary py-2.5 px-4 text-sm">
-              <Plus size={15} weight="bold" /> Añadir
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {(
-              [
-                { level: 'eu', title: 'Comisión Europea' },
-                { level: 'national', title: 'Planificación nacional' },
-                { level: 'regional', title: 'Planificación en Andalucía' },
-              ] as const
-            ).map((grp) => {
-              const items = draftConfig.block2.strategies.filter((s) => s.level === grp.level);
-              return (
-                <div key={grp.level} className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 space-y-2.5">
-                  <div className="text-[13px] font-bold text-[var(--ja-green-900)]">
-                    {grp.title} ({items.length})
-                  </div>
-                  <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
-                    {items.map((st) => (
-                      <div
-                        key={st.id}
-                        className="flex items-center gap-2 rounded-[6px] border border-[var(--ja-border)] p-2 bg-white text-xs"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={st.active}
-                          onChange={() =>
-                            onChangeConfig({
-                              ...draftConfig,
-                              block2: {
-                                ...draftConfig.block2,
-                                strategies: draftConfig.block2.strategies.map((x) =>
-                                  x.id === st.id ? { ...x, active: !x.active } : x,
-                                ),
-                              },
-                            })
-                          }
-                          className="accent-[#006837]"
-                        />
-                        <input
-                          type="text"
-                          className="flex-1 bg-transparent text-[var(--ja-ink)] focus:outline-none"
-                          value={st.name}
-                          onChange={(e) =>
-                            onChangeConfig({
-                              ...draftConfig,
-                              block2: {
-                                ...draftConfig.block2,
-                                strategies: draftConfig.block2.strategies.map((x) =>
-                                  x.id === st.id ? { ...x, name: e.target.value } : x,
-                                ),
-                              },
-                            })
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onChangeConfig({
-                              ...draftConfig,
-                              block2: {
-                                ...draftConfig.block2,
-                                strategies: draftConfig.block2.strategies.filter((x) => x.id !== st.id),
-                              },
-                            })
-                          }
-                          className="p-1 rounded ja-badge-red"
-                        >
-                          <Trash size={12} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       )}
 
       {subTab === 'anexoi' && (
         <div className="ja-panel p-5 sm:p-6 space-y-5">
           <div className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 flex flex-wrap gap-3 items-end">
-            <div className="flex-1 min-w-[200px] space-y-1">
-              <label className="block text-[13px] font-semibold">Consejería</label>
-              <select
-                className="ja-input text-xs sm:text-sm"
-                value={newCentroCons}
-                onChange={(e) => setNewCentroCons(e.target.value)}
-              >
-                {draftConfig.consejerias.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex-1 min-w-[200px] space-y-1">
-              <label className="block text-[13px] font-semibold">Nuevo Centro Directivo</label>
+            <div className="flex-1 min-w-[240px] space-y-1">
+              <label className="block text-[13px] font-semibold">Añadir Consejería</label>
               <input
                 type="text"
                 className="ja-input"
-                placeholder="Nombre del Centro Directivo u organismo"
-                value={newCentroName}
-                onChange={(e) => setNewCentroName(e.target.value)}
+                placeholder="Denominación oficial de la Consejería"
+                value={newConsName}
+                onChange={(e) => setNewConsName(e.target.value)}
               />
             </div>
             <div className="flex items-center gap-1.5">
               {(['FEDER', 'FSE+'] as FundType[]).map((f) => {
-                const active = newCentroFunds.includes(f);
+                const active = newConsFunds.includes(f);
                 return (
                   <button
                     key={f}
                     type="button"
                     onClick={() =>
-                      setNewCentroFunds((prev) =>
+                      setNewConsFunds((prev) =>
                         prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f],
                       )
                     }
@@ -528,51 +355,62 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
                 );
               })}
             </div>
-            <button type="button" onClick={addCentroDirectivo} className="ja-btn-primary py-2.5 px-4 text-xs">
-              <Plus size={14} weight="bold" /> Añadir centro
+            <button type="button" onClick={addConsejeria} className="ja-btn-primary py-2.5 px-4 text-xs">
+              <Plus size={14} weight="bold" /> Añadir Consejería
             </button>
           </div>
 
-          <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
             {draftConfig.consejerias.map((cons) => {
-              const cds = draftConfig.centrosDirectivos.filter((cd) => cd.consejeriaId === cons.id);
+              const funds =
+                cons.funds && cons.funds.length
+                  ? cons.funds
+                  : getDefaultFundsForConsejeria(draftConfig, cons.id);
               return (
-                <div key={cons.id} className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[var(--ja-green-900)]">{cons.name}</span>
-                    <span className="text-xs font-semibold text-[var(--ja-muted)] tabular-nums">
-                      {cds.length} centros
+                <div
+                  key={cons.id}
+                  className="rounded-[8px] border border-[var(--ja-border)] bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <label className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cons.active}
+                      onChange={() =>
+                        onChangeConfig({
+                          ...draftConfig,
+                          consejerias: draftConfig.consejerias.map((c) =>
+                            c.id === cons.id ? { ...c, active: !c.active } : c,
+                          ),
+                        })
+                      }
+                      className="accent-[#006837]"
+                    />
+                    <span
+                      className={`text-sm font-semibold text-[var(--ja-ink)] ${
+                        !cons.active ? 'line-through opacity-45' : ''
+                      }`}
+                    >
+                      {cons.name}
                     </span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {cds.map((cd) => (
-                      <div
-                        key={cd.id}
-                        className="flex items-center justify-between gap-2 rounded-[6px] border border-[var(--ja-border)] px-3 py-2 text-xs bg-white"
-                      >
-                        <label className="flex items-center gap-2 min-w-0 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={cd.active}
-                            onChange={() =>
-                              onChangeConfig({
-                                ...draftConfig,
-                                centrosDirectivos: draftConfig.centrosDirectivos.map((x) =>
-                                  x.id === cd.id ? { ...x, active: !x.active } : x,
-                                ),
-                              })
-                            }
-                            className="accent-[#006837]"
-                          />
-                          <span className={`truncate text-[var(--ja-ink)] ${!cd.active ? 'line-through opacity-45' : ''}`}>
-                            {cd.name}
-                          </span>
-                        </label>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-[4px] ja-badge-green shrink-0">
-                          {cd.funds.join('+')}
-                        </span>
-                      </div>
-                    ))}
+                  </label>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {(['FEDER', 'FSE+'] as FundType[]).map((f) => {
+                      const has = funds.includes(f);
+                      return (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => toggleConsejeriaFund(cons.id, f)}
+                          className={`rounded-[4px] border px-2.5 py-1 text-[11px] font-bold transition ${
+                            has
+                              ? 'ja-badge-green border-[var(--ja-green-200)]'
+                              : 'bg-white text-[var(--ja-muted)] border-[var(--ja-border)]'
+                          }`}
+                        >
+                          {f}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -605,14 +443,14 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
               ))}
             </div>
             <span className="text-xs text-[var(--ja-muted)]">
-              Active o añada Tipos de Actuación al catálogo oficial.
+              Active o añada Tipos de Actuación al catálogo oficial vigente 2021-2027.
             </span>
           </div>
 
           <div className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
             <div className="md:col-span-3 space-y-1">
               <label className="block text-xs font-semibold">
-                {anexoIIFund === 'FEDER' ? 'Objetivo Político' : 'Prioridad'}
+                {anexoIIFund === 'FEDER' ? 'Objetivo político' : 'Prioridad'}
               </label>
               <select
                 className="ja-input py-2 text-xs"
@@ -630,7 +468,7 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
               </select>
             </div>
             <div className="md:col-span-3 space-y-1">
-              <label className="block text-xs font-semibold">Objetivo Específico</label>
+              <label className="block text-xs font-semibold">Objetivo específico</label>
               <select
                 className="ja-input py-2 text-xs"
                 value={newTaOe || effectiveParent?.specificObjectives[0]?.id || ''}
@@ -806,7 +644,21 @@ export const CatalogsTab: React.FC<CatalogsTabProps> = ({
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-[13px] font-semibold">Pie legal del documento PDF</label>
+              <label className="block text-[13px] font-semibold">Texto de confirmación y trazabilidad</label>
+              <textarea
+                rows={2}
+                className="ja-input"
+                value={draftConfig.block4.deliveryInstructions}
+                onChange={(e) =>
+                  onChangeConfig({
+                    ...draftConfig,
+                    block4: { ...draftConfig.block4, deliveryInstructions: e.target.value },
+                  })
+                }
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[13px] font-semibold">Pie de página del PDF oficial</label>
               <input
                 type="text"
                 className="ja-input"

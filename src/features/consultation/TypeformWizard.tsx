@@ -3,10 +3,15 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowSquareOut,
+  CalendarBlank,
   Check,
+  Copy,
+  Info,
+  PencilSimple,
   Plus,
   Trash,
   WarningCircle,
+  X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DynamicFieldRenderer } from '../../components/DynamicFieldRenderer';
@@ -18,15 +23,24 @@ import type {
   FieldAnswerValue,
   FormConfig,
   FundType,
+  InstrumentStatus,
+  RegionalInstrumentEntry,
   StrategicAlignmentEntry,
+  StrategicChallengeEntry,
 } from '../../types/schema';
 import {
+  createEmptyChallenge,
   formatAnswerValue,
   getActiveFieldsForBlock,
+  getAlignmentChallenges,
+  getDeadlineLabel,
   getDecisionLabel,
+  getDefaultFundsForConsejeria,
   getStepLabel,
   getVisibleActionFields,
+  INSTRUMENT_STATUS_OPTIONS,
   isFieldMissing,
+  NEW_ACTION_TA_VALUE,
 } from '../../utils/helpers';
 import { Block4SummaryAndSign } from './Block4SummaryAndSign';
 
@@ -78,6 +92,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 }) => {
   const b1Fields = useMemo(() => getActiveFieldsForBlock(config, 'block1'), [config]);
   const b2Fields = useMemo(() => getActiveFieldsForBlock(config, 'block2'), [config]);
+  const deadlineLabel = getDeadlineLabel(config);
 
   const cards = useMemo<CardDef[]>(() => {
     const list: CardDef[] = [
@@ -111,6 +126,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
   const [taId, setTaId] = useState('');
   const [decision, setDecision] = useState<ActionDecision>('mantener');
   const [fieldValues, setFieldValues] = useState<Record<string, FieldAnswerValue>>({});
+  const [editingActId, setEditingActId] = useState<string | null>(null);
   const [actError, setActError] = useState(false);
 
   const safeIdx = Math.min(cardIndex, Math.max(0, cards.length - 1));
@@ -128,15 +144,6 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
   }, [activeBlock, cards, currentCard]);
 
   const activeConsejerias = useMemo(() => config.consejerias.filter((c) => c.active), [config.consejerias]);
-  const filteredCentros = useMemo(
-    () =>
-      response.respondent.consejeriaId
-        ? config.centrosDirectivos.filter(
-            (cd) => cd.active && cd.consejeriaId === response.respondent.consejeriaId,
-          )
-        : [],
-    [config.centrosDirectivos, response.respondent.consejeriaId],
-  );
 
   const goTo = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(cards.length - 1, nextIdx));
@@ -148,12 +155,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 
   const validateCurrent = (): boolean => {
     if (currentCard.kind === 'org') {
-      return Boolean(
-        response.respondent.consejeriaId &&
-          response.respondent.centroDirectivoId &&
-          (response.respondent.centroDirectivoId !== '__otro__' ||
-            response.respondent.customCentroDirectivo?.trim()),
-      );
+      return Boolean(response.respondent.consejeriaId);
     }
     if (currentCard.kind === 'contact') {
       return Boolean(
@@ -181,6 +183,27 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 
   const handlePrev = () => goTo(safeIdx - 1);
 
+  const toggleFund = (f: FundType) => {
+    const current = response.respondent.selectedFunds;
+    const exists = current.includes(f);
+    if (exists && current.length === 1) return;
+    const next = exists ? current.filter((x) => x !== f) : [...current, f];
+    onUpdateRespondent({ selectedFunds: next });
+  };
+
+  // Helpers retos Bloque 2
+  const updateChallenges = (
+    alignmentId: string,
+    updater: (prev: StrategicChallengeEntry[]) => StrategicChallengeEntry[],
+  ) => {
+    onUpdateAlignments(
+      response.alignments.map((item) => {
+        if (item.id !== alignmentId) return item;
+        return { ...item, challenges: updater(getAlignmentChallenges(item)) };
+      }),
+    );
+  };
+
   // Datos cascada Paso 3
   const parentOptions = useMemo(() => {
     if (fund === 'FEDER') {
@@ -204,40 +227,83 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
   const selectedParent = parentOptions.find((p) => p.id === parentId) || parentOptions[0];
   const selectedOe = selectedParent?.oes.find((o) => o.id === oeId) || selectedParent?.oes[0];
   const activeTas = (selectedOe?.actionTypes || []).filter((t) => t.active);
-  const selectedTa = activeTas.find((t) => t.id === taId) || activeTas[0];
+  const selectedTa =
+    taId === NEW_ACTION_TA_VALUE ? undefined : activeTas.find((t) => t.id === taId) || activeTas[0];
   const visibleActFields = useMemo(() => getVisibleActionFields(config, decision), [config, decision]);
 
-  const handleAddAction = () => {
+  const handleTaSelect = (value: string) => {
+    setTaId(value);
+    if (value === NEW_ACTION_TA_VALUE) {
+      setDecision('nueva');
+    } else if (decision === 'nueva') {
+      setDecision('mantener');
+    }
+  };
+
+  const handleDecisionSelect = (decKey: ActionDecision) => {
+    setDecision(decKey);
+    if (decKey === 'nueva') {
+      setTaId(NEW_ACTION_TA_VALUE);
+    } else if (taId === NEW_ACTION_TA_VALUE) {
+      setTaId(activeTas[0]?.id || '');
+    }
+  };
+
+  const handleSaveAction = () => {
     if (!selectedParent || !selectedOe) return;
     if (visibleActFields.some((f) => isFieldMissing(f, fieldValues[f.id]))) {
       setActError(true);
       return;
     }
+    const isNueva = decision === 'nueva' || taId === NEW_ACTION_TA_VALUE;
     const entry: ActionProposalEntry = {
-      id: crypto.randomUUID(),
+      id: editingActId || crypto.randomUUID(),
       fund,
       parentId: selectedParent.id,
       parentLabel: selectedParent.label,
       oeId: selectedOe.id,
       oeLabel: `${selectedOe.code}. ${selectedOe.name}`,
-      taId: decision === 'nueva' ? undefined : selectedTa?.id,
-      taLabel:
-        decision === 'nueva'
-          ? 'Nueva actuación propuesta'
-          : selectedTa
-            ? `${selectedTa.code}. ${selectedTa.name}`
-            : undefined,
-      decision,
+      taId: isNueva ? undefined : selectedTa?.id,
+      taLabel: isNueva
+        ? 'Nueva actuación'
+        : selectedTa
+          ? `${selectedTa.code}. ${selectedTa.name}`
+          : undefined,
+      decision: isNueva ? 'nueva' : decision,
       fieldValues: { ...fieldValues },
       updatedAt: new Date().toISOString(),
     };
-    onUpdateActions([...response.actions, entry]);
+    if (editingActId) {
+      onUpdateActions(response.actions.map((a) => (a.id === editingActId ? entry : a)));
+    } else {
+      onUpdateActions([...response.actions, entry]);
+    }
+    setEditingActId(null);
     setFieldValues({});
     setActError(false);
     setActStep('a');
   };
 
-  // En el paso final mostramos la vista completa de resumen y firma
+  const handleEditAction = (act: ActionProposalEntry) => {
+    setEditingActId(act.id);
+    setFund(act.fund);
+    setParentId(act.parentId);
+    setOeId(act.oeId);
+    setDecision(act.decision);
+    setTaId(act.decision === 'nueva' ? NEW_ACTION_TA_VALUE : act.taId || '');
+    setFieldValues({ ...act.fieldValues });
+    setActError(false);
+    setActStep('c');
+  };
+
+  const handleDuplicateAction = (act: ActionProposalEntry) => {
+    onUpdateActions([
+      ...response.actions,
+      { ...act, id: crypto.randomUUID(), updatedAt: new Date().toISOString() },
+    ]);
+  };
+
+  // Paso final: vista completa de resumen y firma
   if (currentCard.kind === 'b4_summary') {
     return (
       <div className="space-y-4">
@@ -253,6 +319,8 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
         <Block4SummaryAndSign
           config={config}
           response={response}
+          onUpdateAlignments={onUpdateAlignments}
+          onUpdateActions={onUpdateActions}
           onUpdateBlock4Answer={onUpdateBlock4Answer}
           onGoToBlock={(b) => {
             const idx = cards.findIndex((c) => c.block === b);
@@ -300,11 +368,14 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
         >
           {currentCard.kind === 'welcome' && (
             <div className="space-y-5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-[4px] ${statusMeta.cls}`}>
                   {statusMeta.label}
                 </span>
-                <span className="text-xs text-[var(--ja-muted)]">Pregunta a pregunta</span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-[4px] ja-badge-green">
+                  <CalendarBlank size={13} weight="bold" />
+                  Fecha límite: {deadlineLabel}
+                </span>
               </div>
               <h1 className="font-display font-bold text-2xl sm:text-[28px] leading-tight text-[var(--ja-ink)]">
                 {config.title.replace('2028-2034', '2028\u20112034')}
@@ -320,8 +391,10 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                 <p className="text-[13px] leading-relaxed">{config.block1.provisionalNotice}</p>
               </div>
               {config.block1.referenceLinks.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="text-xs font-bold text-[var(--ja-muted)]">Documentación de referencia</div>
+                <div className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 space-y-2">
+                  <div className="text-xs font-bold text-[var(--ja-ink)]">
+                    Documentación de referencia
+                  </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                     {config.block1.referenceLinks.map((l) => (
                       <a
@@ -349,17 +422,18 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 
           {currentCard.kind === 'org' && (
             <div className="space-y-5">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <h2 className="font-display font-bold text-xl text-[var(--ja-ink)]">
-                  ¿A qué Consejería y Centro Directivo pertenece?
+                  ¿A qué Consejería corresponde la consulta?
                 </h2>
-                <p className="text-sm text-[var(--ja-muted)]">
-                  Los fondos FEDER / FSE+ se marcan automáticamente según el Anexo I.
+                <p className="text-[13px] text-[var(--ja-secondary)] bg-[var(--ja-surface-alt)] border-l-2 border-[var(--ja-green-200)] px-3 py-1.5 rounded-r-[4px]">
+                  Los programas FEDER / FSE+ se marcan por defecto según el marco vigente 2021-2027
+                  y pueden ajustarse si procede.
                 </p>
               </div>
               <div className="space-y-4">
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold">Consejería *</label>
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-bold">Consejería *</label>
                   <select
                     className="ja-input"
                     value={response.respondent.consejeriaId}
@@ -368,9 +442,9 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                       onUpdateRespondent({
                         consejeriaId: e.target.value,
                         consejeriaName: c?.name || '',
-                        centroDirectivoId: '',
-                        centroDirectivoName: '',
-                        customCentroDirectivo: '',
+                        selectedFunds: e.target.value
+                          ? getDefaultFundsForConsejeria(config, e.target.value)
+                          : ['FEDER'],
                       });
                     }}
                   >
@@ -382,57 +456,44 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                     ))}
                   </select>
                 </div>
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold">Centro Directivo *</label>
-                  <select
-                    disabled={!response.respondent.consejeriaId}
-                    className="ja-input"
-                    value={response.respondent.centroDirectivoId}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === '__otro__') {
-                        onUpdateRespondent({
-                          centroDirectivoId: '__otro__',
-                          centroDirectivoName: 'Otro Centro Directivo',
-                          selectedFunds: ['FEDER'],
-                        });
-                        return;
-                      }
-                      const cd = config.centrosDirectivos.find((x) => x.id === val);
-                      onUpdateRespondent({
-                        centroDirectivoId: val,
-                        centroDirectivoName: cd?.name || '',
-                        customCentroDirectivo: '',
-                        selectedFunds: cd?.funds.length ? [...cd.funds] : ['FEDER'],
-                      });
-                    }}
-                  >
-                    <option value="">
-                      {response.respondent.consejeriaId
-                        ? 'Seleccione su Centro Directivo'
-                        : 'Elija primero una Consejería'}
-                    </option>
-                    {filteredCentros.map((cd) => (
-                      <option key={cd.id} value={cd.id}>
-                        {cd.name} ({cd.funds.join(' + ')})
-                      </option>
-                    ))}
-                    <option value="__otro__">Otro Centro Directivo no listado</option>
-                  </select>
+
+                <div className="space-y-2">
+                  <div className="text-sm font-bold text-[var(--ja-ink)]">
+                    Programas aplicables
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {(['FEDER', 'FSE+'] as FundType[]).map((f) => {
+                      const active = response.respondent.selectedFunds.includes(f);
+                      return (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => toggleFund(f)}
+                          className={`inline-flex items-center gap-2 rounded-[6px] border px-4 py-2 text-sm font-semibold ${
+                            active
+                              ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-green-900)]'
+                              : 'border-[var(--ja-border-input)] bg-white text-[var(--ja-secondary)]'
+                          }`}
+                        >
+                          <span
+                            className={`inline-flex h-4 w-4 items-center justify-center rounded-[4px] border ${
+                              active
+                                ? 'bg-[var(--ja-green-700)] border-[var(--ja-green-700)] text-white'
+                                : 'border-[#9aa8a0]'
+                            }`}
+                          >
+                            {active && <Check size={11} weight="bold" />}
+                          </span>
+                          {f}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                {response.respondent.centroDirectivoId === '__otro__' && (
-                  <input
-                    type="text"
-                    className="ja-input"
-                    placeholder="Nombre del Centro Directivo"
-                    value={response.respondent.customCentroDirectivo || ''}
-                    onChange={(e) => onUpdateRespondent({ customCentroDirectivo: e.target.value })}
-                  />
-                )}
               </div>
               {showError && (
                 <p className="text-sm font-medium" style={{ color: 'var(--ja-red-ink)' }}>
-                  Seleccione Consejería y Centro Directivo para continuar.
+                  Seleccione una Consejería para continuar.
                 </p>
               )}
             </div>
@@ -440,17 +501,18 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 
           {currentCard.kind === 'contact' && (
             <div className="space-y-5">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <h2 className="font-display font-bold text-xl text-[var(--ja-ink)]">
-                  ¿Quién cumplimenta esta consulta?
+                  Persona de contacto que cumplimenta la consulta
                 </h2>
-                <p className="text-sm text-[var(--ja-muted)]">
-                  Estos datos figurarán en el PDF oficial preparado para firma electrónica.
+                <p className="text-[13px] text-[var(--ja-secondary)] bg-[var(--ja-surface-alt)] border-l-2 border-[var(--ja-green-200)] px-3 py-1.5 rounded-r-[4px]">
+                  Puede ser distinta de la persona titular de la Viceconsejería que firmará el
+                  documento PDF oficial.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="block text-sm font-semibold">Nombre y apellidos *</label>
+                  <label className="block text-sm font-bold">Nombre y apellidos *</label>
                   <input
                     type="text"
                     className="ja-input"
@@ -460,7 +522,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                   />
                 </div>
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="block text-sm font-semibold">Cargo o puesto *</label>
+                  <label className="block text-sm font-bold">Cargo o puesto *</label>
                   <input
                     type="text"
                     className="ja-input"
@@ -470,7 +532,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-semibold">Correo oficial *</label>
+                  <label className="block text-sm font-bold">Correo oficial *</label>
                   <input
                     type="email"
                     className="ja-input"
@@ -480,7 +542,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-semibold">Teléfono (opcional)</label>
+                  <label className="block text-sm font-bold">Teléfono (opcional)</label>
                   <input
                     type="tel"
                     className="ja-input tabular-nums"
@@ -518,13 +580,17 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
 
           {currentCard.kind === 'b2_oes' && (
             <div className="space-y-4">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <h2 className="font-display font-bold text-xl text-[var(--ja-ink)]">
-                  Marque los Objetivos Específicos que aplican a su órgano
+                  Marque los Objetivos Específicos (referencia 2021-2027) que aplican a su Consejería
                 </h2>
-                <p className="text-sm text-[var(--ja-muted)]">
-                  {config.block2.introText}
-                </p>
+                <div className="rounded-[6px] border border-[var(--ja-green-200)] bg-[var(--ja-green-50)] px-3 py-2 text-[13px] text-[var(--ja-green-900)] flex items-start gap-2">
+                  <Info size={16} weight="fill" className="shrink-0 mt-0.5 text-[var(--ja-green-700)]" />
+                  <span>
+                    Los objetivos mostrados corresponden al marco <strong>2021-2027</strong> solo
+                    como referencia. En las siguientes tarjetas formulará los <strong>retos para 2028-2034</strong>.
+                  </span>
+                </div>
               </div>
               <div className="flex gap-2">
                 {(['FEDER', 'FSE+'] as FundType[]).map((f) => (
@@ -569,9 +635,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                                     parentLabel,
                                     oeId: oe.id,
                                     oeLabel: label,
-                                    euStrategies: [],
-                                    nationalInstruments: [],
-                                    regionalInstruments: [],
+                                    challenges: [createEmptyChallenge()],
                                   },
                                 ]);
                               }
@@ -606,59 +670,160 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
           {currentCard.kind === 'b2_align' && (() => {
             const al = response.alignments.find((a) => a.id === currentCard.alignmentId);
             if (!al) return null;
-            const toggle = (key: 'euStrategies' | 'nationalInstruments' | 'regionalInstruments', name: string) => {
-              onUpdateAlignments(
-                response.alignments.map((item) => {
-                  if (item.id !== al.id) return item;
-                  const next = item[key].includes(name)
-                    ? item[key].filter((x) => x !== name)
-                    : [...item[key], name];
-                  return { ...item, [key]: next };
-                }),
-              );
-            };
+            const challenges = getAlignmentChallenges(al);
             return (
               <div className="space-y-4">
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-[var(--ja-green-900)]">
-                    [{al.fund}] {al.parentLabel}
+                    [{al.fund}] Ref. 2021-2027 · {al.parentLabel}
                   </div>
                   <h2 className="font-display font-bold text-xl text-[var(--ja-ink)]">
-                    Estrategias vinculadas a {al.oeLabel}
+                    Retos 2028-2034 para {al.oeLabel}
                   </h2>
+                  <p className="text-[13px] text-[var(--ja-secondary)] bg-[var(--ja-surface-alt)] border-l-2 border-[var(--ja-green-200)] px-3 py-1.5 rounded-r-[4px]">
+                    Añada uno o varios retos para 2028-2034 e indique en texto libre los instrumentos
+                    andaluces que los recogen y su estado.
+                  </p>
                 </div>
-                {(
-                  [
-                    { key: 'euStrategies', title: 'Comisión Europea', level: 'eu' },
-                    { key: 'nationalInstruments', title: 'Planificación nacional', level: 'national' },
-                    { key: 'regionalInstruments', title: 'Planificación en Andalucía', level: 'regional' },
-                  ] as const
-                ).map((col) => (
-                  <div key={col.key} className="space-y-1.5">
-                    <div className="text-xs font-bold text-[var(--ja-secondary)]">{col.title}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {config.block2.strategies
-                        .filter((s) => s.active && s.level === col.level)
-                        .map((s) => {
-                          const checked = al[col.key].includes(s.name);
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => toggle(col.key, s.name)}
-                              className={`rounded-[5px] border px-2.5 py-1.5 text-xs text-left transition ${
-                                checked
-                                  ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)] text-[var(--ja-green-900)] font-semibold'
-                                  : 'border-[var(--ja-border)] bg-white text-[var(--ja-secondary)]'
-                              }`}
+
+                <div className="space-y-3.5">
+                  {challenges.map((ch, idx) => (
+                    <div
+                      key={ch.id}
+                      className="rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--ja-green-900)]">
+                          Reto {idx + 1} (2028-2034)
+                        </span>
+                        {challenges.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateChallenges(al.id, (prev) => prev.filter((x) => x.id !== ch.id))
+                            }
+                            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold ja-badge-red"
+                          >
+                            <Trash size={12} /> Quitar
+                          </button>
+                        )}
+                      </div>
+                      <textarea
+                        rows={2}
+                        className="ja-input bg-white text-sm"
+                        placeholder="Describa el reto para 2028-2034..."
+                        value={ch.description}
+                        onChange={(e) =>
+                          updateChallenges(al.id, (prev) =>
+                            prev.map((x) => (x.id === ch.id ? { ...x, description: e.target.value } : x)),
+                          )
+                        }
+                      />
+                      <div className="space-y-2 pt-1">
+                        <div className="text-xs font-bold text-[var(--ja-ink)]">
+                          Instrumentos andaluces vinculados (texto libre)
+                        </div>
+                        {ch.instruments.map((inst, instIdx) => (
+                          <div key={inst.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input
+                              type="text"
+                              className="sm:col-span-7 ja-input bg-white py-1.5 text-xs"
+                              placeholder={`Instrumento andaluz ${instIdx + 1}`}
+                              value={inst.name}
+                              onChange={(e) =>
+                                updateChallenges(al.id, (prev) =>
+                                  prev.map((x) =>
+                                    x.id === ch.id
+                                      ? {
+                                          ...x,
+                                          instruments: x.instruments.map((i) =>
+                                            i.id === inst.id ? { ...i, name: e.target.value } : i,
+                                          ),
+                                        }
+                                      : x,
+                                  ),
+                                )
+                              }
+                            />
+                            <select
+                              className="sm:col-span-4 ja-input bg-white py-1.5 text-xs"
+                              value={inst.status}
+                              onChange={(e) =>
+                                updateChallenges(al.id, (prev) =>
+                                  prev.map((x) =>
+                                    x.id === ch.id
+                                      ? {
+                                          ...x,
+                                          instruments: x.instruments.map((i) =>
+                                            i.id === inst.id
+                                              ? { ...i, status: e.target.value as InstrumentStatus }
+                                              : i,
+                                          ),
+                                        }
+                                      : x,
+                                  ),
+                                )
+                              }
                             >
-                              {s.name}
+                              {INSTRUMENT_STATUS_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              disabled={ch.instruments.length <= 1}
+                              onClick={() =>
+                                updateChallenges(al.id, (prev) =>
+                                  prev.map((x) =>
+                                    x.id === ch.id
+                                      ? {
+                                          ...x,
+                                          instruments: x.instruments.filter((i) => i.id !== inst.id),
+                                        }
+                                      : x,
+                                  ),
+                                )
+                              }
+                              className="sm:col-span-1 p-1.5 rounded ja-badge-red disabled:opacity-30 flex items-center justify-center"
+                            >
+                              <Trash size={12} />
                             </button>
-                          );
-                        })}
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextInst: RegionalInstrumentEntry = {
+                              id: crypto.randomUUID(),
+                              name: '',
+                              status: 'vigente',
+                            };
+                            updateChallenges(al.id, (prev) =>
+                              prev.map((x) =>
+                                x.id === ch.id
+                                  ? { ...x, instruments: [...x.instruments, nextInst] }
+                                  : x,
+                              ),
+                            );
+                          }}
+                          className="ja-btn-secondary py-1 px-2.5 text-xs"
+                        >
+                          <Plus size={12} weight="bold" /> Añadir instrumento
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => updateChallenges(al.id, (prev) => [...prev, createEmptyChallenge()])}
+                  className="ja-btn-secondary py-1.5 px-3 text-xs"
+                >
+                  <Plus size={13} weight="bold" /> Añadir otro reto
+                </button>
               </div>
             );
           })()}
@@ -679,9 +844,28 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                 </span>
               </div>
 
+              {editingActId && (
+                <div className="rounded-[6px] px-3 py-2 text-xs font-semibold ja-badge-amber flex items-center justify-between">
+                  <span>Editando actuación guardada</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingActId(null);
+                      setFieldValues({});
+                      setActStep('a');
+                    }}
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    <X size={12} /> Cancelar
+                  </button>
+                </div>
+              )}
+
               {actStep === 'a' && (
                 <div className="space-y-3.5 rounded-[8px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-4">
-                  <div className="text-xs font-bold text-[var(--ja-green-900)]">A. Elija la línea del programa</div>
+                  <div className="text-xs font-bold text-[var(--ja-green-900)]">
+                    A. Elija la línea del programa vigente 2021-2027
+                  </div>
                   <div className="flex gap-2">
                     {(['FEDER', 'FSE+'] as FundType[]).map((f) => (
                       <button
@@ -691,7 +875,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                           setFund(f);
                           setParentId('');
                           setOeId('');
-                          setTaId('');
+                          setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
                         }}
                         className={`rounded-[6px] border px-3 py-1 text-xs font-bold ${
                           fund === f
@@ -703,35 +887,62 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                       </button>
                     ))}
                   </div>
-                  <select
-                    className="ja-input text-sm"
-                    value={selectedParent?.id || ''}
-                    onChange={(e) => {
-                      setParentId(e.target.value);
-                      setOeId('');
-                      setTaId('');
-                    }}
-                  >
-                    {parentOptions.map((op) => (
-                      <option key={op.id} value={op.id}>
-                        {op.label}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className="ja-input text-sm"
-                    value={selectedOe?.id || ''}
-                    onChange={(e) => {
-                      setOeId(e.target.value);
-                      setTaId('');
-                    }}
-                  >
-                    {(selectedParent?.oes || []).map((oe) => (
-                      <option key={oe.id} value={oe.id}>
-                        {oe.code}. {oe.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[var(--ja-ink)]">
+                      {fund === 'FEDER' ? 'Objetivo político' : 'Prioridad (OP 4 fijo en FSE+)'}
+                    </label>
+                    <select
+                      className="ja-input text-sm"
+                      value={selectedParent?.id || ''}
+                      onChange={(e) => {
+                        setParentId(e.target.value);
+                        setOeId('');
+                        setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
+                      }}
+                    >
+                      {parentOptions.map((op) => (
+                        <option key={op.id} value={op.id}>
+                          {op.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[var(--ja-ink)]">
+                      Objetivo específico
+                    </label>
+                    <select
+                      className="ja-input text-sm"
+                      value={selectedOe?.id || ''}
+                      onChange={(e) => {
+                        setOeId(e.target.value);
+                        setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
+                      }}
+                    >
+                      {(selectedParent?.oes || []).map((oe) => (
+                        <option key={oe.id} value={oe.id}>
+                          {oe.code}. {oe.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[var(--ja-ink)]">
+                      Tipo de actuación
+                    </label>
+                    <select
+                      className="ja-input text-sm"
+                      value={decision === 'nueva' ? NEW_ACTION_TA_VALUE : selectedTa?.id || ''}
+                      onChange={(e) => handleTaSelect(e.target.value)}
+                    >
+                      {activeTas.map((ta) => (
+                        <option key={ta.id} value={ta.id}>
+                          {ta.code}. {ta.name}
+                        </option>
+                      ))}
+                      <option value={NEW_ACTION_TA_VALUE}>Nueva actuación</option>
+                    </select>
+                  </div>
                   <button type="button" onClick={() => setActStep('b')} className="ja-btn-primary py-2 text-sm">
                     Elegir qué proponer →
                   </button>
@@ -751,10 +962,7 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                         <button
                           key={decKey}
                           type="button"
-                          onClick={() => {
-                            setDecision(decKey);
-                            if (decKey === 'nueva') setTaId('');
-                          }}
+                          onClick={() => handleDecisionSelect(decKey)}
                           className={`w-full rounded-[6px] border p-3 text-left transition ${
                             active
                               ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)]'
@@ -767,19 +975,6 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                       );
                     })}
                   </div>
-                  {decision !== 'nueva' && (
-                    <select
-                      className="ja-input text-sm"
-                      value={selectedTa?.id || ''}
-                      onChange={(e) => setTaId(e.target.value)}
-                    >
-                      {activeTas.map((ta) => (
-                        <option key={ta.id} value={ta.id}>
-                          {ta.code}. {ta.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
                   <div className="flex gap-2">
                     <button type="button" onClick={() => setActStep('a')} className="ja-btn-secondary text-xs">
                       Atrás
@@ -809,8 +1004,9 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                     <button type="button" onClick={() => setActStep('b')} className="ja-btn-secondary text-xs">
                       Atrás
                     </button>
-                    <button type="button" onClick={handleAddAction} className="ja-btn-primary py-2 text-sm">
-                      <Plus size={15} weight="bold" /> Añadir actuación
+                    <button type="button" onClick={handleSaveAction} className="ja-btn-primary py-2 text-sm">
+                      <Plus size={15} weight="bold" />
+                      {editingActId ? 'Guardar cambios' : 'Añadir actuación'}
                     </button>
                   </div>
                 </div>
@@ -830,17 +1026,38 @@ export const TypeformWizard: React.FC<TypeformWizardProps> = ({
                         </span>
                         <span className="text-[var(--ja-ink)] truncate">
                           {act.decision === 'nueva'
-                            ? formatAnswerValue(act.fieldValues['fld-titulo-nueva'])
+                            ? formatAnswerValue(act.fieldValues['fld-titulo-nueva']) !== '—'
+                              ? `Nueva actuación: ${formatAnswerValue(act.fieldValues['fld-titulo-nueva'])}`
+                              : 'Nueva actuación'
                             : act.taLabel}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateActions(response.actions.filter((x) => x.id !== act.id))}
-                        className="p-1.5 rounded ja-badge-red shrink-0"
-                      >
-                        <Trash size={13} />
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleEditAction(act)}
+                          className="p-1.5 rounded border border-[var(--ja-border)] hover:bg-[var(--ja-surface-alt)]"
+                          title="Editar"
+                        >
+                          <PencilSimple size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicateAction(act)}
+                          className="p-1.5 rounded border border-[var(--ja-border)] hover:bg-[var(--ja-surface-alt)]"
+                          title="Duplicar"
+                        >
+                          <Copy size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateActions(response.actions.filter((x) => x.id !== act.id))}
+                          className="p-1.5 rounded ja-badge-red"
+                          title="Eliminar"
+                        >
+                          <Trash size={13} />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

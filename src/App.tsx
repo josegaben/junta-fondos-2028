@@ -6,6 +6,7 @@ import { AdminStudio } from './features/admin/AdminStudio';
 import { ConsultationShell } from './features/consultation/ConsultationShell';
 import type { AdminUserPublic, FormConfig } from './types/schema';
 import { fetchActiveConfig, fetchAuthState } from './utils/apiClient';
+import { normalizeFormConfig } from './utils/helpers';
 
 function isAdminRoute(): boolean {
   if (typeof window === 'undefined') return false;
@@ -44,7 +45,7 @@ export const App: React.FC = () => {
 
       const cfgRes = await fetchActiveConfig().catch(() => null);
       if (cfgRes?.config) {
-        setConfig(cfgRes.config);
+        setConfig(normalizeFormConfig(cfgRes.config));
       }
     } finally {
       setLoadingConfig(false);

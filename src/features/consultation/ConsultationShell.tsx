@@ -32,6 +32,7 @@ import {
   getPresentationMode,
   getStepLabel,
   isFieldMissing,
+  normalizeConsultationResponse,
 } from '../../utils/helpers';
 import { Block1IntroAndId } from './Block1IntroAndId';
 import { Block2Alignment } from './Block2Alignment';
@@ -60,7 +61,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
       try {
         const raw = localStorage.getItem(LOCAL_DRAFT_KEY);
         if (raw) {
-          return JSON.parse(raw) as ConsultationResponse;
+          return normalizeConsultationResponse(JSON.parse(raw) as ConsultationResponse);
         }
       } catch {
         /* ignore */
@@ -90,8 +91,9 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
       setRecoverLoading(true);
       recoverConsultationResponse(trace, token)
         .then((loaded) => {
-          setResponse(loaded);
-          localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(loaded));
+          const normalized = normalizeConsultationResponse(loaded);
+          setResponse(normalized);
+          localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(normalized));
           setSaveState('saved');
           window.history.replaceState({}, '', window.location.pathname);
         })
@@ -210,9 +212,6 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     const b1Fields = getActiveFieldsForBlock(config, 'block1');
     const missingId =
       !response.respondent.consejeriaId ||
-      !response.respondent.centroDirectivoId ||
-      (response.respondent.centroDirectivoId === '__otro__' &&
-        !response.respondent.customCentroDirectivo?.trim()) ||
       !response.respondent.contactName.trim() ||
       !response.respondent.contactRole.trim() ||
       !response.respondent.contactEmail.trim();
@@ -239,12 +238,18 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
       return;
     }
     if (previewMode || response.isDemo) {
-      setResponse((prev) => ({
-        ...prev,
-        traceCode: prev.traceCode || 'DGFE-2028-PREVIEW',
+      const next: ConsultationResponse = {
+        ...response,
+        traceCode: response.traceCode || 'DGFE-2028-PREVIEW',
+        editToken: response.editToken || 'preview-token',
+        contentHash:
+          response.contentHash ||
+          '9e2a4b7c18d054e1f6a92c4017d8b3e245c7a901b2d3e4f5061728394a5b6c7d',
         status: 'enviada',
-        submittedAt: new Date().toISOString(),
-      }));
+        submittedAt: response.submittedAt || new Date().toISOString(),
+      };
+      setResponse(next);
+      exportResponseToPdf(next, config);
       return;
     }
     setSaveState('saving');
@@ -255,8 +260,10 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
         submittedAt: response.submittedAt || new Date().toISOString(),
         configVersion: config.version,
       });
-      setResponse(saved);
+      const normalized = normalizeConsultationResponse(saved);
+      setResponse(normalized);
       setSaveState('saved');
+      exportResponseToPdf(normalized, config);
     } catch (err) {
       setSaveState('error');
       setSaveError(err instanceof Error ? err.message : 'No se pudo confirmar el envío.');
@@ -305,7 +312,7 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
     try {
       setRecoverLoading(true);
       const loaded = await recoverConsultationResponse(code, token);
-      setResponse(loaded);
+      setResponse(normalizeConsultationResponse(loaded));
       setRecoverOpen(false);
       setRecoverCode('');
       setRecoverToken('');
@@ -586,6 +593,8 @@ export const ConsultationShell: React.FC<ConsultationShellProps> = ({
               <Block4SummaryAndSign
                 config={config}
                 response={response}
+                onUpdateAlignments={handleUpdateAlignments}
+                onUpdateActions={handleUpdateActions}
                 onUpdateBlock4Answer={handleUpdateBlock4Answer}
                 onGoToBlock={goToBlock}
                 onPrev={() => goToBlock(3)}

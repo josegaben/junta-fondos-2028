@@ -19,9 +19,11 @@ import type {
 } from '../../types/schema';
 import {
   formatAnswerValue,
+  formatFieldAnswer,
   getDecisionLabel,
   getVisibleActionFields,
   isFieldMissing,
+  NEW_ACTION_TA_VALUE,
 } from '../../utils/helpers';
 
 interface Block3ActionsProps {
@@ -57,6 +59,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
       setFund(selected[0]);
     }
   }, [response.respondent.selectedFunds, fund]);
+
   const [parentId, setParentId] = useState<string>('');
   const [oeId, setOeId] = useState<string>('');
   const [taId, setTaId] = useState<string>('');
@@ -102,7 +105,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
   );
 
   const selectedTa = useMemo(
-    () => activeTas.find((t) => t.id === taId) || activeTas[0],
+    () => (taId === NEW_ACTION_TA_VALUE ? undefined : activeTas.find((t) => t.id === taId) || activeTas[0]),
     [activeTas, taId],
   );
 
@@ -119,11 +122,16 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
   }, [selectedOe, oeId]);
 
   useEffect(() => {
-    if (decision === 'nueva') return;
-    if (selectedTa && selectedTa.id !== taId) {
-      setTaId(selectedTa.id);
+    if (decision === 'nueva') {
+      if (taId !== NEW_ACTION_TA_VALUE) setTaId(NEW_ACTION_TA_VALUE);
+      return;
     }
-  }, [selectedTa, taId, decision]);
+    if (taId === NEW_ACTION_TA_VALUE || !activeTas.some((t) => t.id === taId)) {
+      if (activeTas[0] && activeTas[0].id !== taId) {
+        setTaId(activeTas[0].id);
+      }
+    }
+  }, [activeTas, taId, decision]);
 
   const visibleFields = useMemo(
     () => getVisibleActionFields(config, decision),
@@ -136,6 +144,26 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
     setFormErrors(false);
   };
 
+  const handleTaSelect = (value: string) => {
+    setTaId(value);
+    setFormErrors(false);
+    if (value === NEW_ACTION_TA_VALUE) {
+      setDecision('nueva');
+    } else if (decision === 'nueva') {
+      setDecision('mantener');
+    }
+  };
+
+  const handleDecisionSelect = (decKey: ActionDecision) => {
+    setDecision(decKey);
+    setFormErrors(false);
+    if (decKey === 'nueva') {
+      setTaId(NEW_ACTION_TA_VALUE);
+    } else if (taId === NEW_ACTION_TA_VALUE) {
+      setTaId(activeTas[0]?.id || '');
+    }
+  };
+
   const handleSaveAction = () => {
     if (!selectedParent || !selectedOe) return;
 
@@ -145,6 +173,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
       return;
     }
 
+    const isNueva = decision === 'nueva' || taId === NEW_ACTION_TA_VALUE;
     const entry: ActionProposalEntry = {
       id: editingId || crypto.randomUUID(),
       fund,
@@ -152,14 +181,13 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
       parentLabel: selectedParent.label,
       oeId: selectedOe.id,
       oeLabel: `${selectedOe.code}. ${selectedOe.name}`,
-      taId: decision === 'nueva' ? undefined : selectedTa?.id,
-      taLabel:
-        decision === 'nueva'
-          ? 'Nueva actuación propuesta'
-          : selectedTa
-            ? `${selectedTa.code}. ${selectedTa.name}`
-            : undefined,
-      decision,
+      taId: isNueva ? undefined : selectedTa?.id,
+      taLabel: isNueva
+        ? 'Nueva actuación'
+        : selectedTa
+          ? `${selectedTa.code}. ${selectedTa.name}`
+          : undefined,
+      decision: isNueva ? 'nueva' : decision,
       fieldValues: { ...fieldValues },
       updatedAt: new Date().toISOString(),
     };
@@ -177,8 +205,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
     setFund(item.fund);
     setParentId(item.parentId);
     setOeId(item.oeId);
-    setTaId(item.taId || '');
     setDecision(item.decision);
+    setTaId(item.decision === 'nueva' ? NEW_ACTION_TA_VALUE : item.taId || '');
     setFieldValues({ ...item.fieldValues });
     setFormErrors(false);
     window.scrollTo({ top: 140, behavior: 'smooth' });
@@ -209,8 +237,9 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
             3. Revisión y propuesta de actuaciones 2028-2034
           </h1>
           <p className="text-[15px] text-[var(--ja-secondary)] leading-relaxed">
-            Para cada actuación de su competencia en 2021-2027 (Anexo II), indique si propone mantenerla,
-            modificarla, eliminarla o incorporar una nueva línea para 2028-2034.
+            Seleccione los niveles del programa vigente 2021-2027 e indique para cada tipo de
+            actuación (o seleccionando «Nueva actuación») su propuesta e importe estimado para
+            2028-2034.
           </p>
         </div>
         <span className="text-xs font-semibold px-2.5 py-1 rounded-[5px] ja-badge-green shrink-0 tabular-nums">
@@ -223,7 +252,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
         {editingId && (
           <div className="rounded-[8px] px-4 py-3 flex items-center justify-between ja-badge-amber">
             <span className="text-sm font-medium">
-              Está editando una actuación ya guardada. Pulse <strong>Guardar cambios</strong> para actualizarla.
+              Está editando una actuación ya guardada. Pulse <strong>Guardar cambios</strong> para
+              actualizarla.
             </span>
             <button
               type="button"
@@ -238,9 +268,16 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
         {/* A: Selección jerárquica */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
-              A. Elija el programa y la línea de actuación (Anexo II)
-            </h2>
+            <div className="space-y-1">
+              <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
+                A. Elija el programa y la línea de actuación (programa vigente 2021-2027)
+              </h2>
+              <p className="text-[12.5px] text-[var(--ja-muted)]">
+                {fund === 'FEDER'
+                  ? 'FEDER: Objetivo político → Objetivo específico → Tipo de actuación.'
+                  : 'FSE+: Prioridad → Objetivo específico → Tipo de actuación (el Objetivo político 4 es fijo en FSE+).'}
+              </p>
+            </div>
             <div className="flex items-center gap-2">
               {(['FEDER', 'FSE+'] as FundType[]).map((f) => (
                 <button
@@ -250,7 +287,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                     setFund(f);
                     setParentId('');
                     setOeId('');
-                    setTaId('');
+                    setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
                   }}
                   className={`rounded-[6px] border px-3.5 py-1.5 text-sm font-semibold transition ${
                     fund === f
@@ -264,10 +301,10 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="space-y-1">
-              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
-                {fund === 'FEDER' ? 'Objetivo Político (OP)' : 'Prioridad FSE+'}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-end">
+            <div className="space-y-1.5">
+              <label className="block text-[13.5px] font-bold text-[var(--ja-ink)]">
+                {fund === 'FEDER' ? 'Objetivo político' : 'Prioridad'}
               </label>
               <select
                 className="ja-input text-sm"
@@ -275,7 +312,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                 onChange={(e) => {
                   setParentId(e.target.value);
                   setOeId('');
-                  setTaId('');
+                  setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
                 }}
               >
                 {parentOptions.map((op) => (
@@ -286,16 +323,16 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
-                Objetivo Específico (OE)
+            <div className="space-y-1.5">
+              <label className="block text-[13.5px] font-bold text-[var(--ja-ink)]">
+                Objetivo específico
               </label>
               <select
                 className="ja-input text-sm"
                 value={selectedOe?.id || ''}
                 onChange={(e) => {
                   setOeId(e.target.value);
-                  setTaId('');
+                  setTaId(decision === 'nueva' ? NEW_ACTION_TA_VALUE : '');
                 }}
               >
                 {(selectedParent?.oes || []).map((oe) => (
@@ -306,27 +343,22 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="block text-[13.5px] font-semibold text-[var(--ja-ink)]">
-                Tipo de Actuación (TA)
+            <div className="space-y-1.5">
+              <label className="block text-[13.5px] font-bold text-[var(--ja-ink)]">
+                Tipo de actuación
               </label>
-              {decision === 'nueva' ? (
-                <div className="rounded-[6px] px-3 py-2.5 text-[13px] font-semibold ja-badge-green">
-                  Nueva actuación en OE {selectedOe?.code}
-                </div>
-              ) : (
-                <select
-                  className="ja-input text-sm"
-                  value={selectedTa?.id || ''}
-                  onChange={(e) => setTaId(e.target.value)}
-                >
-                  {activeTas.map((ta) => (
-                    <option key={ta.id} value={ta.id}>
-                      {ta.code}. {ta.name}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                className="ja-input text-sm"
+                value={decision === 'nueva' ? NEW_ACTION_TA_VALUE : selectedTa?.id || ''}
+                onChange={(e) => handleTaSelect(e.target.value)}
+              >
+                {activeTas.map((ta) => (
+                  <option key={ta.id} value={ta.id}>
+                    {ta.code}. {ta.name}
+                  </option>
+                ))}
+                <option value={NEW_ACTION_TA_VALUE}>Nueva actuación</option>
+              </select>
             </div>
           </div>
         </div>
@@ -344,11 +376,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                 <button
                   key={decKey}
                   type="button"
-                  onClick={() => {
-                    setDecision(decKey);
-                    setFormErrors(false);
-                    if (decKey === 'nueva') setTaId('');
-                  }}
+                  onClick={() => handleDecisionSelect(decKey)}
                   className={`rounded-[8px] border p-3.5 text-left transition flex items-start gap-2.5 ${
                     selected
                       ? 'border-[var(--ja-green-700)] bg-[var(--ja-green-50)]'
@@ -380,18 +408,21 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
 
         {/* C: Detalle y justificación */}
         <div className="pt-4 border-t border-[var(--ja-border)] space-y-4">
-          <div>
+          <div className="space-y-1.5">
             <h2 className="font-display font-bold text-[16px] text-[var(--ja-ink)]">
               C. Complete el detalle de su propuesta
             </h2>
-            <p className="text-[13px] text-[var(--ja-muted)] mt-0.5">
-              Los campos mostrados se adaptan automáticamente a la opción seleccionada ({getDecisionLabel(config, decision)}).
+            <p className="text-[13px] text-[var(--ja-secondary)] bg-[var(--ja-surface-alt)] border-l-2 border-[var(--ja-green-200)] px-3 py-1.5 rounded-r-[4px]">
+              Los campos mostrados se adaptan automáticamente a la opción seleccionada (
+              <strong>{getDecisionLabel(config, decision)}</strong>). El importe estimado en euros es
+              opcional.
             </p>
           </div>
 
           {visibleFields.length === 0 ? (
             <p className="text-sm text-[var(--ja-muted)]">
-              No hay campos adicionales requeridos para esta opción. Puede añadirla directamente a su lista.
+              No hay campos adicionales requeridos para esta opción. Puede añadirla directamente a su
+              lista.
             </p>
           ) : (
             <div className="space-y-4">
@@ -429,7 +460,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
               Actuaciones ya añadidas ({response.actions.length})
             </h2>
             <p className="text-[13px] text-[var(--ja-muted)]">
-              Puede añadir tantas actuaciones FEDER o FSE+ como necesite y editarlas antes de firmar.
+              Puede añadir tantas actuaciones FEDER o FSE+ como necesite, editarlas o duplicarlas
+              antes de confirmar.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -459,7 +491,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
 
         {filteredActions.length === 0 ? (
           <div className="rounded-[8px] border border-dashed border-[var(--ja-border-strong)] bg-[var(--ja-surface-alt)] p-6 text-center text-[14px] text-[var(--ja-muted)]">
-            Todavía no ha añadido ninguna actuación con este filtro. Rellene los apartados <strong>A, B y C</strong> de arriba y pulse <strong>Añadir actuación a mi lista</strong>.
+            Todavía no ha añadido ninguna actuación con este filtro. Rellene los apartados{' '}
+            <strong>A, B y C</strong> de arriba y pulse <strong>Añadir actuación a mi lista</strong>.
           </div>
         ) : (
           <div className="space-y-3">
@@ -488,8 +521,8 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
                       <div className="text-[15px] font-bold text-[var(--ja-ink)]">
                         {act.decision === 'nueva'
                           ? formatAnswerValue(act.fieldValues['fld-titulo-nueva']) !== '—'
-                            ? formatAnswerValue(act.fieldValues['fld-titulo-nueva'])
-                            : 'Nueva actuación propuesta'
+                            ? `Nueva actuación: ${formatAnswerValue(act.fieldValues['fld-titulo-nueva'])}`
+                            : 'Nueva actuación'
                           : act.taLabel || 'Actuación'}
                       </div>
                     </div>
@@ -524,7 +557,7 @@ export const Block3Actions: React.FC<Block3ActionsProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[13px] rounded-[6px] p-3 bg-[var(--ja-surface-alt)] border border-[var(--ja-border)]">
                     {fieldsForCard.map((f) => {
-                      const val = formatAnswerValue(act.fieldValues[f.id]);
+                      const val = formatFieldAnswer(f, act.fieldValues[f.id]);
                       if (val === '—') return null;
                       return (
                         <div key={f.id}>

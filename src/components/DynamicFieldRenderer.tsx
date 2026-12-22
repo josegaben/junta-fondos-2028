@@ -19,9 +19,11 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
     ? { borderColor: 'var(--ja-red-ink)', boxShadow: '0 0 0 2px rgba(166, 33, 24, 0.14)' }
     : undefined;
 
+  const isEuroAmount = field.systemKey === 'importe_estimado';
+
   return (
-    <div className="space-y-1.5">
-      <label className="block text-[14.5px] font-semibold text-[var(--ja-ink)] leading-snug">
+    <div className="space-y-2">
+      <label className="block text-[15px] font-bold text-[var(--ja-ink)] leading-snug">
         {field.label}
         {field.required ? (
           <span className="ml-1 text-[var(--ja-red-ink)]" aria-hidden="true">*</span>
@@ -30,7 +32,7 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
         ) : null}
       </label>
       {field.helpText && (
-        <p className="text-[13px] text-[var(--ja-muted)] leading-relaxed max-w-[68ch]">
+        <p className="text-[13px] text-[var(--ja-secondary)] leading-relaxed bg-[var(--ja-surface-alt)] border-l-2 border-[var(--ja-green-200)] px-3 py-1.5 rounded-r-[4px]">
           {field.helpText}
         </p>
       )}
@@ -58,14 +60,23 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       )}
 
       {field.type === 'number' && (
-        <input
-          type="number"
-          className="ja-input tabular-nums"
-          style={errStyle}
-          placeholder={field.placeholder || '0'}
-          value={typeof value === 'number' || typeof value === 'string' ? value : ''}
-          onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-        />
+        <div className="relative">
+          <input
+            type="number"
+            min={isEuroAmount ? 0 : undefined}
+            step="any"
+            className="ja-input tabular-nums"
+            style={{ ...errStyle, ...(isEuroAmount ? { paddingRight: '2.5rem' } : {}) }}
+            placeholder={field.placeholder || '0'}
+            value={typeof value === 'number' || typeof value === 'string' ? value : ''}
+            onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          />
+          {isEuroAmount && (
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--ja-muted)]">
+              €
+            </span>
+          )}
+        </div>
       )}
 
       {field.type === 'date' && (

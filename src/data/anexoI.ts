@@ -1,19 +1,19 @@
 import type { CentroDirectivoItem, ConsejeriaItem } from '../types/schema';
 
 export const ANEXO_I_CONSEJERIAS: ConsejeriaItem[] = [
-  { id: 'cons-agricultura', name: 'Consejería de Agricultura, Pesca, Agua y Desarrollo Rural', active: true },
-  { id: 'cons-cultura', name: 'Consejería de Cultura, Patrimonio Histórico y Deporte', active: true },
-  { id: 'cons-economia', name: 'Consejería de Economía, Hacienda y Fondos Europeos', active: true },
-  { id: 'cons-educacion', name: 'Consejería de Educación', active: true },
-  { id: 'cons-empleo', name: 'Consejería de Empleo, Empresa y Trabajo Autónomo', active: true },
-  { id: 'cons-fomento', name: 'Consejería de Fomento y Movilidad', active: true },
-  { id: 'cons-ia-digital', name: 'Consejería de Inteligencia Artificial, Desarrollo Digital y Administración Pública', active: true },
-  { id: 'cons-presidencia', name: 'Consejería de Presidencia, Sanidad y Emergencias', active: true },
-  { id: 'cons-servicios-sociales', name: 'Consejería de Servicios Sociales, Familias e Igualdad', active: true },
-  { id: 'cons-sostenibilidad', name: 'Consejería de Sostenibilidad y Medio Ambiente', active: true },
-  { id: 'cons-turismo-justicia', name: 'Consejería de Turismo, Justicia, Desregulación y Administración Local', active: true },
-  { id: 'cons-universidad', name: 'Consejería de Universidad, Industria, Energía e Innovación', active: true },
-  { id: 'cons-vivienda', name: 'Consejería de Vivienda, Juventud y Ordenación del Territorio', active: true },
+  { id: 'cons-agricultura', name: 'Consejería de Agricultura, Pesca, Agua y Desarrollo Rural', funds: ['FEDER'], active: true },
+  { id: 'cons-cultura', name: 'Consejería de Cultura, Patrimonio Histórico y Deporte', funds: ['FEDER'], active: true },
+  { id: 'cons-economia', name: 'Consejería de Economía, Hacienda y Fondos Europeos', funds: ['FEDER'], active: true },
+  { id: 'cons-educacion', name: 'Consejería de Educación', funds: ['FEDER', 'FSE+'], active: true },
+  { id: 'cons-empleo', name: 'Consejería de Empleo, Empresa y Trabajo Autónomo', funds: ['FEDER', 'FSE+'], active: true },
+  { id: 'cons-fomento', name: 'Consejería de Fomento y Movilidad', funds: ['FEDER'], active: true },
+  { id: 'cons-ia-digital', name: 'Consejería de Inteligencia Artificial, Desarrollo Digital y Administración Pública', funds: ['FEDER'], active: true },
+  { id: 'cons-presidencia', name: 'Consejería de Presidencia, Sanidad y Emergencias', funds: ['FEDER', 'FSE+'], active: true },
+  { id: 'cons-servicios-sociales', name: 'Consejería de Servicios Sociales, Familias e Igualdad', funds: ['FEDER', 'FSE+'], active: true },
+  { id: 'cons-sostenibilidad', name: 'Consejería de Sostenibilidad y Medio Ambiente', funds: ['FEDER'], active: true },
+  { id: 'cons-turismo-justicia', name: 'Consejería de Turismo, Justicia, Desregulación y Administración Local', funds: ['FEDER'], active: true },
+  { id: 'cons-universidad', name: 'Consejería de Universidad, Industria, Energía e Innovación', funds: ['FEDER', 'FSE+'], active: true },
+  { id: 'cons-vivienda', name: 'Consejería de Vivienda, Juventud y Ordenación del Territorio', funds: ['FEDER'], active: true },
 ];
 
 export const ANEXO_I_CENTROS_DIRECTIVOS: CentroDirectivoItem[] = [

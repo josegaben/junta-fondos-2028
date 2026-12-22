@@ -4,14 +4,15 @@ import { ANEXO_II_FEDER, ANEXO_II_FSE_PLUS } from './anexoII';
 
 export const DEFAULT_FORM_CONFIG: FormConfig = {
   version: 1,
-  updatedAt: '2026-12-17T12:00:00.000Z',
+  schemaRevision: 2,
+  updatedAt: '2026-12-22T11:30:00.000Z',
   updatedBy: 'DGFE · Configuración inicial',
-  changeNote: 'Versión inicial alineada con el Documento descriptivo inicial (Diciembre 2026)',
+  changeNote: 'Versión alineada con los acuerdos de la Junta de Andalucía (22/12/2026)',
   status: 'piloto',
   presentationMode: 'steps',
   stepLabels: {
     block1: 'Identificación y contexto',
-    block2: 'Alineación estratégica',
+    block2: 'Alineación y retos',
     block3: 'Revisión y propuestas',
     block4: 'Resumen y firma',
   },
@@ -28,6 +29,7 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
       'El próximo Marco Financiero Plurianual (MFP) 2028-2034 plantea una transformación estructural relevante en la arquitectura de los fondos europeos, destacando la propuesta de integrar los instrumentos de cohesión y desarrollo en un único Plan Nacional y Regional de Colaboración (PCNR) orientado a resultados, reformas e inversiones estratégicas.',
     provisionalNotice:
       'Carácter provisional de las propuestas reglamentarias: las propuestas de reglamentos europeos para el periodo 2028-2034 se encuentran actualmente en fase de negociación y aprobación en las instituciones de la Unión Europea. Esta consulta toma como referencia operativa la estructura vigente de los programas FEDER y FSE+ Andalucía 2021-2027.',
+    deadlineLabel: '5 de febrero de 2027',
     referenceLinks: [
       {
         id: 'ref-mff-ec',
@@ -58,41 +60,12 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
         category: 'junta',
       },
     ],
-    milestones: [
-      {
-        id: 'hito-1',
-        dateLabel: '12 de enero de 2027',
-        title: 'Presentación del piloto de la herramienta online',
-        description: 'Validación funcional con la DGFE y ajuste final de catálogos.',
-        done: false,
-      },
-      {
-        id: 'hito-2',
-        dateLabel: '15 de enero de 2027',
-        title: 'Lanzamiento de la consulta',
-        description: 'Apertura oficial a los Centros Directivos de las Consejerías gestoras FEDER y FSE+.',
-        done: false,
-      },
-      {
-        id: 'hito-3',
-        dateLabel: '10 de febrero de 2027',
-        title: 'Cierre de la consulta',
-        description: 'Fecha límite para el envío y firma electrónica de respuestas.',
-        done: false,
-      },
-      {
-        id: 'hito-4',
-        dateLabel: '1 de marzo de 2027',
-        title: 'Entrega del informe de resultados',
-        description: 'Síntesis y dataset consolidado de necesidades y propuestas de Andalucía 2028-2034.',
-        done: false,
-      },
-    ],
+    milestones: [],
   },
 
   block2: {
     introText:
-      'Para cada Objetivo Específico (OE) del periodo 2021-2027 en el que su Centro Directivo prevé impulsar actuaciones en 2028-2034, identifique la vinculación con las estrategias de la Comisión Europea y los instrumentos de planificación nacionales y regionales.',
+      'Los Objetivos Específicos mostrados corresponden a la estructura del marco 2021-2027 únicamente como referencia orientativa. Para cada objetivo que aplique a su Consejería, formule uno o varios retos para el nuevo periodo 2028-2034 y vincúlelos de forma explícita con los instrumentos de planificación andaluces que los recogen.',
     strategies: [
       // Estrategias de la Comisión Europea
       { id: 'eu-competitiveness-compass', level: 'eu', name: 'Brújula de la Competitividad de la UE (Competitiveness Compass)', active: true, order: 1 },
@@ -154,12 +127,12 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
 
   block4: {
     introText:
-      'Revise el resumen consolidado de sus respuestas antes de formalizar la consulta. Una vez confirmada, podrá descargar el documento PDF oficial preparado para su firma electrónica y la hoja Excel estructurada.',
+      'Revise todas sus respuestas antes de confirmar la consulta. Podrá corregir o quitar cualquier reto o actuación. Al confirmar se generará y descargará automáticamente el documento PDF oficial preparado para su firma electrónica.',
     enableSignedPdfUpload: true,
     signatureInstructions:
-      'Descargue el documento PDF definitivo, fírmelo electrónicamente con Autofirma / Port@firmas por la persona titular del Centro Directivo o responsable designado y adjunte el PDF firmado en esta misma pantalla (o remítalo según el procedimiento indicado por la DGFE).',
+      'El documento PDF generado debe ser firmado electrónicamente (Autofirma / Port@firmas) por la persona titular de la Viceconsejería correspondiente, aunque el formulario haya sido cumplimentado por otra persona de contacto. Una vez firmado, adjúntelo en esta misma pantalla.',
     deliveryInstructions:
-      'La plataforma registra automáticamente un código de trazabilidad único y una huella SHA-256 que vinculan las respuestas guardadas, la exportación a Excel y el documento PDF generado para su firma.',
+      'Al confirmar la consulta se registran automáticamente el código de trazabilidad, la fecha de registro, la huella SHA-256 y el enlace de recuperación, y se descarga automáticamente el documento PDF oficial listo para su firma.',
     pdfFooterNote:
       'Documento generado para la consulta preparatoria de los Fondos Europeos 2028-2034 · Dirección General de Fondos Europeos · Junta de Andalucía.',
   },
@@ -240,8 +213,8 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
       id: 'fld-observaciones-mantener',
       block: 'block3_action',
       systemKey: 'observaciones',
-      label: 'Observaciones sobre continuidad y volumen estimado (opcional)',
-      helpText: 'Puede señalar continuidad presupuestaria estimada o hitos clave para 2028-2034.',
+      label: 'Observaciones sobre continuidad (opcional)',
+      helpText: 'Puede señalar observaciones relevantes sobre la continuidad de la actuación en 2028-2034.',
       placeholder: 'Observaciones adicionales para la DGFE...',
       type: 'long_text',
       required: false,
@@ -249,12 +222,24 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
       active: true,
       order: 6,
     },
+    {
+      id: 'fld-importe-estimado',
+      block: 'block3_action',
+      systemKey: 'importe_estimado',
+      label: 'Importe estimado (€)',
+      helpText: 'Estimación orientativa del volumen de inversión en euros para este tipo de actuación (campo numérico opcional).',
+      placeholder: 'Ej. 1500000',
+      type: 'number',
+      required: false,
+      active: true,
+      order: 7,
+    },
 
     // Pregunta adicional de contexto en Bloque 1
     {
       id: 'fld-b1-madurez',
       block: 'block1',
-      label: 'Grado de preparación previa de las necesidades en su Centro Directivo',
+      label: 'Grado de preparación previa de las necesidades en su Consejería',
       helpText: 'Información orientativa para la planificación de la DGFE.',
       type: 'single_select',
       required: false,
@@ -272,7 +257,7 @@ export const DEFAULT_FORM_CONFIG: FormConfig = {
       id: 'fld-b4-observaciones-generales',
       block: 'block4',
       label: 'Observaciones generales o sinergias interadministrativas a destacar para la DGFE',
-      helpText: 'Espacio abierto opcional para trasladar consideraciones transversales de su Centro Directivo.',
+      helpText: 'Espacio abierto opcional para trasladar consideraciones transversales de su Consejería.',
       placeholder: 'Ej. Coordinación requerida con otras Consejerías o instrumentos nacionales...',
       type: 'long_text',
       required: false,

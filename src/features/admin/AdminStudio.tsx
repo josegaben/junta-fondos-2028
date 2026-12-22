@@ -28,7 +28,11 @@ import {
   publishConfig,
   restoreConfigSnapshot,
 } from '../../utils/apiClient';
-import { formatDateEs } from '../../utils/helpers';
+import {
+  formatDateEs,
+  normalizeConsultationResponse,
+  normalizeFormConfig,
+} from '../../utils/helpers';
 import { ConsultationShell } from '../consultation/ConsultationShell';
 import { AnalyticsTab, TeamAndLinksTab } from './AnalyticsAndTeamTabs';
 import { CatalogsTab } from './CatalogsTab';
@@ -80,7 +84,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
     try {
       setLoadingResponses(true);
       const list = await fetchAllResponses();
-      setResponses(list);
+      setResponses(list.map(normalizeConsultationResponse));
     } finally {
       setLoadingResponses(false);
     }
@@ -129,7 +133,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
   };
 
   const handleRestore = async (pathname: string) => {
-    const restored = await restoreConfigSnapshot(pathname);
+    const restored = normalizeFormConfig(await restoreConfigSnapshot(pathname));
     onConfigPublished(restored);
     setDraftConfig(restored);
     setHistoryOpen(false);
@@ -264,7 +268,7 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
             admins={admins}
             onAdminsChange={onAdminsChange}
             draftConfig={draftConfig}
-            onImportConfig={(cfg) => handleDraftChange(cfg)}
+            onImportConfig={(cfg) => handleDraftChange(normalizeFormConfig(cfg))}
           />
         )}
       </main>

@@ -12,9 +12,17 @@ import type {
   AdminUserPublic,
   ConsultationResponse,
   FormConfig,
+  InstrumentStatus,
 } from '../../types/schema';
 import { addAdminUser, removeAdminUser } from '../../utils/apiClient';
-import { getDecisionLabel } from '../../utils/helpers';
+import {
+  formatEuroAmount,
+  getAlignmentChallenges,
+  getDecisionLabel,
+  getEstimatedAmountField,
+  INSTRUMENT_STATUS_LABELS,
+  parseNumericAmount,
+} from '../../utils/helpers';
 
 interface AnalyticsTabProps {
   config: FormConfig;
@@ -31,17 +39,35 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ config, responses })
       nueva: 0,
     };
     const byParent = new Map<string, number>();
+    const amountField = getEstimatedAmountField(config);
+    let totalEstimatedEur = 0;
     for (const a of allActions) {
       byDecision[a.decision] = (byDecision[a.decision] || 0) + 1;
       const key = `[${a.fund}] ${a.parentLabel}`;
       byParent.set(key, (byParent.get(key) || 0) + 1);
+      if (amountField) {
+        const parsed = parseNumericAmount(a.fieldValues[amountField.id]);
+        if (parsed !== null) totalEstimatedEur += parsed;
+      }
     }
 
-    const strategyCounts = new Map<string, number>();
+    const instrumentCounts = new Map<string, number>();
+    const statusCounts: Record<InstrumentStatus, number> = {
+      vigente: 0,
+      en_elaboracion: 0,
+      aprobacion_prevista: 0,
+    };
+    let totalChallenges = 0;
     for (const r of responses) {
       for (const al of r.alignments) {
-        for (const s of [...al.euStrategies, ...al.nationalInstruments, ...al.regionalInstruments]) {
-          strategyCounts.set(s, (strategyCounts.get(s) || 0) + 1);
+        for (const ch of getAlignmentChallenges(al)) {
+          totalChallenges += 1;
+          for (const inst of ch.instruments) {
+            const label = inst.name.trim();
+            if (!label) continue;
+            instrumentCounts.set(label, (instrumentCounts.get(label) || 0) + 1);
+            statusCounts[inst.status] = (statusCounts[inst.status] || 0) + 1;
+          }
         }
       }
     }
@@ -50,14 +76,17 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ config, responses })
       totalActions: allActions.length,
       federCount: allActions.filter((a) => a.fund === 'FEDER').length,
       fseCount: allActions.filter((a) => a.fund === 'FSE+').length,
+      totalEstimatedEur,
+      totalChallenges,
+      statusCounts,
       byDecision,
       topParents: [...byParent.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8),
-      topStrategies: [...strategyCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
+      topInstruments: [...instrumentCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
     };
-  }, [responses]);
+  }, [responses, config]);
 
   const maxParent = Math.max(1, ...stats.topParents.map(([, c]) => c));
-  const maxStrat = Math.max(1, ...stats.topStrategies.map(([, c]) => c));
+  const maxInst = Math.max(1, ...stats.topInstruments.map(([, c]) => c));
 
   return (
     <div className="space-y-5">
@@ -123,14 +152,27 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ config, responses })
       </div>
 
       <div className="ja-panel p-5 space-y-4">
-        <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
-          Estrategias e instrumentos más vinculados (Bloque 2)
-        </h3>
-        {stats.topStrategies.length === 0 ? (
-          <p className="text-sm text-[var(--ja-muted)]">Sin alineaciones registradas todavía.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display font-bold text-sm text-[var(--ja-ink)]">
+            Instrumentos andaluces citados y retos 2028-2034 (Bloque 2)
+          </h3>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ja-muted)] tabular-nums">
+            <span>{stats.totalChallenges} retos</span>
+            <span>· {INSTRUMENT_STATUS_LABELS.vigente}: {stats.statusCounts.vigente}</span>
+            <span>· {INSTRUMENT_STATUS_LABELS.en_elaboracion}: {stats.statusCounts.en_elaboracion}</span>
+            <span>· {INSTRUMENT_STATUS_LABELS.aprobacion_prevista}: {stats.statusCounts.aprobacion_prevista}</span>
+            {stats.totalEstimatedEur > 0 && (
+              <span className="font-semibold text-[var(--ja-green-900)]">
+                · Importe total estimado: {formatEuroAmount(stats.totalEstimatedEur)}
+              </span>
+            )}
+          </div>
+        </div>
+        {stats.topInstruments.length === 0 ? (
+          <p className="text-sm text-[var(--ja-muted)]">Sin instrumentos andaluces registrados todavía.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {stats.topStrategies.map(([name, count]) => (
+            {stats.topInstruments.map(([name, count]) => (
               <div key={name} className="rounded-[6px] border border-[var(--ja-border)] bg-[var(--ja-surface-alt)] p-3 space-y-1.5">
                 <div className="flex justify-between text-xs gap-2">
                   <span className="font-semibold text-[var(--ja-ink)]">{name}</span>
@@ -141,7 +183,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({ config, responses })
                 <div className="h-1.5 rounded-full bg-[var(--ja-border)] overflow-hidden">
                   <div
                     className="h-full bg-[var(--ja-green-700)]"
-                    style={{ width: `${Math.round((count / maxStrat) * 100)}%` }}
+                    style={{ width: `${Math.round((count / maxInst) * 100)}%` }}
                   />
                 </div>
               </div>

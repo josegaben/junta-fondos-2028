@@ -4,9 +4,9 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
   const now = new Date().toISOString();
   return [
     {
-      id: 'demo-edu-apae',
+      id: 'demo-edu-cons',
       traceCode: 'DGFE-2028-20270112-EDU1',
-      editToken: 'demo-token-edu-apae-01',
+      editToken: 'demo-token-edu-cons-01',
       status: 'firmada',
       createdAt: '2026-12-16T09:15:00.000Z',
       updatedAt: now,
@@ -17,11 +17,9 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
       respondent: {
         consejeriaId: 'cons-educacion',
         consejeriaName: 'Consejería de Educación',
-        centroDirectivoId: 'cd-edu-apae',
-        centroDirectivoName: 'Agencia Pública Andaluza de Educación',
         selectedFunds: ['FEDER', 'FSE+'],
         contactName: 'María del Carmen Morales Ruiz',
-        contactRole: 'Jefa de Servicio de Planificación de Infraestructuras y Programas Europeos',
+        contactRole: 'Jefa de Servicio de Planificación de Programas Europeos',
         contactEmail: 'mcarmen.morales.demo@juntadeandalucia.es',
         contactPhone: '955 000 112',
       },
@@ -36,10 +34,25 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentLabel: '4. Una Europa más social e inclusiva',
           oeId: 'feder-oe4.2',
           oeLabel: '4.2. Educación',
-          euStrategies: ['Pilar Europeo de Derechos Sociales y Plan de Acción', 'Unión de las Capacidades (Union of Skills)'],
-          nationalInstruments: ['Plan Nacional Integrado de Energía y Clima (PNIEC 2023-2030)'],
-          regionalInstruments: ['Estrategia Andaluza para el Empleo y Plan Estratégico de Formación Profesional'],
-          notes: 'Vinculación directa con la modernización de centros de Formación Profesional y climatización sostenible.',
+          challenges: [
+            {
+              id: 'ch-demo-1',
+              description:
+                'Modernizar la red pública de centros de Formación Profesional y garantizar su climatización bioclimática y eficiencia energética en 2028-2034.',
+              instruments: [
+                {
+                  id: 'inst-demo-1a',
+                  name: 'Plan Estratégico de Formación Profesional de Andalucía',
+                  status: 'vigente',
+                },
+                {
+                  id: 'inst-demo-1b',
+                  name: 'Plan Andaluz de Infraestructuras Educativas Sostenibles 2028-2034',
+                  status: 'en_elaboracion',
+                },
+              ],
+            },
+          ],
         },
         {
           id: 'al-demo-2',
@@ -47,11 +60,22 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentId: 'fse-p3',
           parentLabel: '3. Educación y formación',
           oeId: 'fse-p3-oe4.5',
-          oeLabel: '4.5. Calidad, eficacia, inclusividad y pertinencia de los sistemas de educación y de formación',
-          euStrategies: ['Unión de las Capacidades (Union of Skills)'],
-          nationalInstruments: ['Plan Garantía Juvenil Plus y Estrategia Española de Apoyo Activo al Empleo'],
-          regionalInstruments: ['Estrategia Andaluza para el Empleo y Plan Estratégico de Formación Profesional'],
-          notes: 'Refuerzo de ciclos de FP Dual en sectores estratégicos andaluces.',
+          oeLabel:
+            '4.5. Calidad, eficacia, inclusividad y pertinencia de los sistemas de educación y de formación',
+          challenges: [
+            {
+              id: 'ch-demo-2',
+              description:
+                'Ampliar la cobertura y calidad de la Formación Profesional Dual vinculada a sectores tecnológicos e industriales de alta empleabilidad.',
+              instruments: [
+                {
+                  id: 'inst-demo-2a',
+                  name: 'Estrategia Andaluza para el Empleo y la Cualificación Profesional',
+                  status: 'vigente',
+                },
+              ],
+            },
+          ],
         },
       ],
       actions: [
@@ -63,15 +87,17 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           oeId: 'feder-oe4.2',
           oeLabel: '4.2. Educación',
           taId: 'feder-oe4.2-B',
-          taLabel: 'B. Infraestructuras educativas y equipamiento para las enseñanzas profesionalizantes.',
+          taLabel:
+            'B. Infraestructuras educativas y equipamiento para las enseñanzas profesionalizantes.',
           decision: 'modificar',
           fieldValues: {
             'fld-descripcion':
               'Ampliar el alcance para incorporar aulas de tecnología aplicada, talleres de robótica/IA y eficiencia energética integral en centros integrados de FP.',
             'fld-necesidad':
-              'Adecuación de 45 centros públicos de FP en áreas industriales y rurales de Andalucía (estimación orientativa: 62 M EUR).',
+              'Adecuación de 45 centros públicos de FP en áreas industriales y rurales de Andalucía.',
             'fld-justificacion':
-              'Alineación con la demanda de perfiles STEM y transición verde del tejido productivo andaluz en el marco PCNR 2028-2034.',
+              'Alineación con la demanda de perfiles STEM y transición verde del tejido productivo andaluz en el marco 2028-2034.',
+            'fld-importe-estimado': 62000000,
           },
           updatedAt: now,
         },
@@ -81,19 +107,23 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentId: 'fse-p3',
           parentLabel: '3. Educación y formación',
           oeId: 'fse-p3-oe4.5',
-          oeLabel: '4.5. Calidad, eficacia, inclusividad y pertinencia de los sistemas de educación y de formación',
+          oeLabel:
+            '4.5. Calidad, eficacia, inclusividad y pertinencia de los sistemas de educación y de formación',
           taId: 'fse-p3-oe4.5-C',
           taLabel: 'C. Medidas de impulso y mejora de la calidad de la Formación Profesional Dual.',
           decision: 'mantener',
           fieldValues: {
-            'fld-observaciones-mantener': 'Continuidad prioritaria manteniendo el esquema actual de apoyo a tutores y centros.',
+            'fld-observaciones-mantener':
+              'Continuidad prioritaria manteniendo el esquema actual de apoyo a tutores y centros.',
+            'fld-importe-estimado': 28500000,
           },
           updatedAt: now,
         },
       ],
       block2Answers: {},
       block4Answers: {
-        'fld-b4-observaciones-generales': 'Se sugiere coordinar las inversiones de equipamiento FP con los planes de cualificación FSE+.',
+        'fld-b4-observaciones-generales':
+          'Se sugiere coordinar las inversiones FEDER de equipamiento FP con los planes de cualificación FSE+.',
       },
     },
     {
@@ -110,8 +140,6 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
       respondent: {
         consejeriaId: 'cons-agricultura',
         consejeriaName: 'Consejería de Agricultura, Pesca, Agua y Desarrollo Rural',
-        centroDirectivoId: 'cd-agr-dg-agua',
-        centroDirectivoName: 'Dirección General de Infraestructuras del Agua',
         selectedFunds: ['FEDER'],
         contactName: 'Antonio Jesús Serrano López',
         contactRole: 'Coordinador de Planificación Hidráulica',
@@ -128,10 +156,25 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentLabel: '2. Una Europa más verde',
           oeId: 'feder-oe2.5',
           oeLabel: '2.5. Agua',
-          euStrategies: ['Estrategia Europea de Resiliencia Hídrica', 'Pacto Verde Europeo y Ley Europea del Clima'],
-          nationalInstruments: ['Plan Hidrológico Nacional y Planes Hidrológicos de Demarcación'],
-          regionalInstruments: ['Estrategia Andaluza de Sequía y Planes de Infraestructuras Hidráulicas'],
-          notes: 'Prioridad absoluta en reutilización de aguas regeneradas y digitalización de redes.',
+          challenges: [
+            {
+              id: 'ch-demo-3',
+              description:
+                'Garantizar la resiliencia hídrica estructural mediante aguas regeneradas, desalación eficiente y digitalización de redes.',
+              instruments: [
+                {
+                  id: 'inst-demo-3a',
+                  name: 'Estrategia Andaluza de Sequía',
+                  status: 'vigente',
+                },
+                {
+                  id: 'inst-demo-3b',
+                  name: 'Plan Director de Aguas Regeneradas de Andalucía',
+                  status: 'aprobacion_prevista',
+                },
+              ],
+            },
+          ],
         },
       ],
       actions: [
@@ -142,17 +185,18 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentLabel: '2. Una Europa más verde',
           oeId: 'feder-oe2.5',
           oeLabel: '2.5. Agua',
-          taId: 'feder-oe2.5-C',
-          taLabel: 'C. Desarrollo de alternativas sostenibles y eficientes a la sobreexplotación de las aguas.',
+          taLabel: 'Nueva actuación',
           decision: 'nueva',
           fieldValues: {
-            'fld-titulo-nueva': 'Red andaluza de infraestructuras terciarias para aguas regeneradas y desalación eficiente',
+            'fld-titulo-nueva':
+              'Red andaluza de infraestructuras terciarias para aguas regeneradas y desalación eficiente',
             'fld-descripcion':
               'Construcción y modernización de estaciones regeneradoras con alimentación fotovoltaica y conducciones de distribución en zonas con estrés hídrico severo.',
             'fld-necesidad':
-              'Reducción de extracciones en masas de agua subterráneas sobreexplotadas en las cuencas mediterráneas y Guadalquivir (estimación: 185 M EUR).',
+              'Reducción de extracciones en masas de agua subterráneas sobreexplotadas en las cuencas mediterráneas y del Guadalquivir.',
             'fld-justificacion':
               'Garantizar resiliencia hídrica estructural ante sequías prolongadas cumpliendo las directivas marco europeas de agua.',
+            'fld-importe-estimado': 185000000,
           },
           updatedAt: now,
         },
@@ -173,8 +217,6 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
       respondent: {
         consejeriaId: 'cons-empleo',
         consejeriaName: 'Consejería de Empleo, Empresa y Trabajo Autónomo',
-        centroDirectivoId: 'cd-emp-dg-incentivos',
-        centroDirectivoName: 'Dirección General de Incentivos para el Empleo',
         selectedFunds: ['FSE+'],
         contactName: 'Lucía Fernández Delgado',
         contactRole: 'Jefa de Servicio de Programas FSE+',
@@ -191,9 +233,20 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           parentLabel: '5. Empleo juvenil',
           oeId: 'fse-p5-oe4.1',
           oeLabel: '4.1. Acceso al empleo y activación',
-          euStrategies: ['Pilar Europeo de Derechos Sociales y Plan de Acción', 'Unión de las Capacidades (Union of Skills)'],
-          nationalInstruments: ['Plan Garantía Juvenil Plus y Estrategia Española de Apoyo Activo al Empleo'],
-          regionalInstruments: ['Estrategia Andaluza para el Empleo y Plan Estratégico de Formación Profesional'],
+          challenges: [
+            {
+              id: 'ch-demo-4',
+              description:
+                'Reducir el desempleo juvenil de larga duración integrando microcredenciales digitales y transición ecológica.',
+              instruments: [
+                {
+                  id: 'inst-demo-4a',
+                  name: 'Plan de Empleo Juvenil de Andalucía 2028-2034',
+                  status: 'en_elaboracion',
+                },
+              ],
+            },
+          ],
         },
       ],
       actions: [
@@ -208,9 +261,13 @@ export function buildDemoResponses(configVersion: number): ConsultationResponse[
           taLabel: 'B. Programa de activación para el empleo de jóvenes menores de 30 años.',
           decision: 'modificar',
           fieldValues: {
-            'fld-descripcion': 'Integrar microcredenciales digitales y transición ecológica dentro de los itinerarios juveniles.',
-            'fld-necesidad': 'Reducir el desempleo juvenil en municipios de menor dinamismo económico (estimación: 95 M EUR).',
-            'fld-justificacion': 'Mejora la tasa de inserción estable a los 6 meses según evaluaciones del periodo 2021-2027.',
+            'fld-descripcion':
+              'Integrar microcredenciales digitales y transición ecológica dentro de los itinerarios juveniles.',
+            'fld-necesidad':
+              'Reducir el desempleo juvenil en municipios de menor dinamismo económico.',
+            'fld-justificacion':
+              'Mejora la tasa de inserción estable a los 6 meses según evaluaciones del periodo 2021-2027.',
+            'fld-importe-estimado': 95000000,
           },
           updatedAt: now,
         },
@@ -237,11 +294,9 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
     respondent: {
       consejeriaId: 'cons-educacion',
       consejeriaName: 'Consejería de Educación',
-      centroDirectivoId: 'cd-edu-apae',
-      centroDirectivoName: 'Agencia Pública Andaluza de Educación',
       selectedFunds: ['FEDER', 'FSE+'],
       contactName: 'María del Carmen Morales Ruiz',
-      contactRole: 'Jefa de Servicio de Planificación de Infraestructuras y Programas Europeos',
+      contactRole: 'Jefa de Servicio de Planificación de Programas Europeos',
       contactEmail: 'mcarmen.morales.demo@juntadeandalucia.es',
       contactPhone: '955 000 112',
     },
@@ -256,16 +311,42 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
         parentLabel: '4. Una Europa más social e inclusiva',
         oeId: 'feder-oe4.2',
         oeLabel: '4.2. Educación',
-        euStrategies: [
-          'Pilar Europeo de Derechos Sociales y Plan de Acción',
-          'Unión de las Capacidades (Union of Skills)',
+        challenges: [
+          {
+            id: 'ch-pres-1a',
+            description:
+              'Adecuar la red pública de centros integrados de Formación Profesional con equipamiento tecnológico avanzado (IA, robótica y transición energética).',
+            instruments: [
+              {
+                id: 'inst-pres-1a-1',
+                name: 'Plan Estratégico de Formación Profesional de Andalucía',
+                status: 'vigente',
+              },
+              {
+                id: 'inst-pres-1a-2',
+                name: 'Plan de Infraestructuras Educativas Sostenibles 2028-2034',
+                status: 'en_elaboracion',
+              },
+            ],
+          },
+          {
+            id: 'ch-pres-1b',
+            description:
+              'Impulsar la climatización bioclimática y la descarbonización del parque escolar público en zonas con mayor estrés térmico.',
+            instruments: [
+              {
+                id: 'inst-pres-1b-1',
+                name: 'Plan Andaluz de Acción por el Clima (PAAC)',
+                status: 'vigente',
+              },
+              {
+                id: 'inst-pres-1b-2',
+                name: 'Programa de Bioclimatización Escolar Fase II',
+                status: 'aprobacion_prevista',
+              },
+            ],
+          },
         ],
-        nationalInstruments: ['Plan Nacional Integrado de Energía y Clima (PNIEC 2023-2030)'],
-        regionalInstruments: [
-          'Estrategia Andaluza para el Empleo y Plan Estratégico de Formación Profesional',
-        ],
-        notes:
-          'Vinculación directa con la modernización de centros de Formación Profesional y climatización sostenible.',
       },
       {
         id: 'al-pres-2',
@@ -275,14 +356,20 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
         oeId: 'fse-p3-oe4.5',
         oeLabel:
           '4.5. Calidad, eficacia, inclusividad y pertinencia de los sistemas de educación y de formación',
-        euStrategies: ['Unión de las Capacidades (Union of Skills)'],
-        nationalInstruments: [
-          'Plan Garantía Juvenil Plus y Estrategia Española de Apoyo Activo al Empleo',
+        challenges: [
+          {
+            id: 'ch-pres-2a',
+            description:
+              'Reforzar la calidad y expansión de los ciclos de Formación Profesional Dual en sectores estratégicos andaluces.',
+            instruments: [
+              {
+                id: 'inst-pres-2a-1',
+                name: 'Estrategia Andaluza para el Empleo y Plan Estratégico de FP',
+                status: 'vigente',
+              },
+            ],
+          },
         ],
-        regionalInstruments: [
-          'Estrategia Andaluza para el Empleo y Plan Estratégico de Formación Profesional',
-        ],
-        notes: 'Refuerzo de ciclos de FP Dual en sectores estratégicos andaluces.',
       },
     ],
     actions: [
@@ -301,9 +388,10 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
           'fld-descripcion':
             'Ampliar el alcance para incorporar aulas de tecnología aplicada, talleres de robótica/IA y eficiencia energética integral en centros integrados de FP.',
           'fld-necesidad':
-            'Adecuación de 45 centros públicos de FP en áreas industriales y rurales de Andalucía (estimación orientativa: 62 M EUR).',
+            'Adecuación de 45 centros públicos de FP en áreas industriales y rurales de Andalucía.',
           'fld-justificacion':
             'Alineación con la demanda de perfiles STEM y transición verde del tejido productivo andaluz en el marco PCNR 2028-2034.',
+          'fld-importe-estimado': 62000000,
         },
         updatedAt: now,
       },
@@ -314,6 +402,7 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
         parentLabel: '4. Una Europa más social e inclusiva',
         oeId: 'feder-oe4.2',
         oeLabel: '4.2. Educación',
+        taLabel: 'Nueva actuación',
         decision: 'nueva',
         fieldValues: {
           'fld-titulo-nueva':
@@ -321,9 +410,10 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
           'fld-descripcion':
             'Programa integral de rehabilitación pasiva, sombreado vegetal, aerotermia y autoconsumo fotovoltaico en centros educativos públicos situados en zonas de alta vulnerabilidad climática.',
           'fld-necesidad':
-            'Acondicionamiento bioclimático prioritario en aproximadamente 180 centros de infantil, primaria y secundaria (estimación orientativa: 88 M EUR).',
+            'Acondicionamiento bioclimático prioritario en aproximadamente 180 centros de infantil, primaria y secundaria.',
           'fld-justificacion':
-            'Reduce el estrés térmico en el alumnado, disminuye el consumo energético y complementa los objetivos de descarbonización del PNIEC y el PAAC.',
+            'Reduce el estrés térmico en el alumnado, disminuye el consumo energético y complementa los objetivos de descarbonización del PAAC.',
+          'fld-importe-estimado': 88000000,
         },
         updatedAt: now,
       },
@@ -342,6 +432,7 @@ export function buildPresentationExampleResponse(configVersion: number): Consult
         fieldValues: {
           'fld-observaciones-mantener':
             'Continuidad prioritaria manteniendo el esquema actual de apoyo a tutores, prospección empresarial y centros públicos de FP Dual.',
+          'fld-importe-estimado': 31000000,
         },
         updatedAt: now,
       },

@@ -21,7 +21,8 @@ export type SystemFieldKey =
   | 'necesidad_inversion'
   | 'justificacion'
   | 'motivo_eliminacion'
-  | 'observaciones';
+  | 'observaciones'
+  | 'importe_estimado';
 
 export interface CustomField {
   id: string;
@@ -42,6 +43,7 @@ export interface CustomField {
 export interface ConsejeriaItem {
   id: string;
   name: string;
+  funds?: FundType[];
   active: boolean;
 }
 
@@ -122,8 +124,23 @@ export interface StepLabelsConfig {
   block4: string;
 }
 
+export type InstrumentStatus = 'vigente' | 'en_elaboracion' | 'aprobacion_prevista';
+
+export interface RegionalInstrumentEntry {
+  id: string;
+  name: string;
+  status: InstrumentStatus;
+}
+
+export interface StrategicChallengeEntry {
+  id: string;
+  description: string;
+  instruments: RegionalInstrumentEntry[];
+}
+
 export interface FormConfig {
   version: number;
+  schemaRevision?: number;
   updatedAt: string;
   updatedBy: string;
   changeNote?: string;
@@ -138,6 +155,7 @@ export interface FormConfig {
     introLead: string;
     pcnrSummary: string;
     provisionalNotice: string;
+    deadlineLabel?: string;
     referenceLinks: ReferenceLink[];
     milestones: MilestoneItem[];
   };
@@ -170,9 +188,12 @@ export interface StrategicAlignmentEntry {
   parentLabel: string;
   oeId: string;
   oeLabel: string;
-  euStrategies: string[];
-  nationalInstruments: string[];
-  regionalInstruments: string[];
+  /** Retos 2028-2034 vinculados explícitamente a instrumentos andaluces (acuerdo 22/12/2026) */
+  challenges?: StrategicChallengeEntry[];
+  /** Campos legacy mantenidos como opcionales para retrocompatibilidad con borradores antiguos */
+  euStrategies?: string[];
+  nationalInstruments?: string[];
+  regionalInstruments?: string[];
   otherInstruments?: string;
   notes?: string;
 }
@@ -194,8 +215,9 @@ export interface ActionProposalEntry {
 export interface RespondentInfo {
   consejeriaId: string;
   consejeriaName: string;
-  centroDirectivoId: string;
-  centroDirectivoName: string;
+  /** Campos legacy mantenidos como opcionales para retrocompatibilidad con borradores antiguos */
+  centroDirectivoId?: string;
+  centroDirectivoName?: string;
   customCentroDirectivo?: string;
   selectedFunds: FundType[];
   contactName: string;
