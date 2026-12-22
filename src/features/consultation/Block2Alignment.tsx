@@ -185,11 +185,12 @@ export const Block2Alignment: React.FC<Block2AlignmentProps> = ({
           <div className="relative w-full sm:w-72">
             <MagnifyingGlass
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ja-muted)]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ja-muted)] pointer-events-none"
             />
             <input
               type="text"
-              className="ja-input pl-9 py-2 text-sm"
+              className="ja-input py-2 text-sm"
+              style={{ paddingLeft: '2.25rem' }}
               placeholder="Buscar estrategia o plan..."
               value={strategySearch}
               onChange={(e) => setStrategySearch(e.target.value)}

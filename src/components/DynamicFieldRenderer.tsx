@@ -25,9 +25,9 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
         {field.label}
         {field.required ? (
           <span className="ml-1 text-[var(--ja-red-ink)]" aria-hidden="true">*</span>
-        ) : (
+        ) : !/\(opcional\)\s*$/i.test(field.label.trim()) ? (
           <span className="ml-1.5 text-xs font-normal text-[var(--ja-muted)]">(opcional)</span>
-        )}
+        ) : null}
       </label>
       {field.helpText && (
         <p className="text-[13px] text-[var(--ja-muted)] leading-relaxed max-w-[68ch]">
